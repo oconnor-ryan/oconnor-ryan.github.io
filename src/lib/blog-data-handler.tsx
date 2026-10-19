@@ -17,6 +17,7 @@ import Frame from '@/components/frame';
 
 import { Feed } from 'feed';
 import { getPostDataFromSlug } from './blog-post-handler';
+import OutlineButton from '@/components/outline-button';
 
 
 
@@ -166,7 +167,7 @@ export async function getArticleJSXFromSlug(slug: string, className: string) {
   if(postData.fileExtension.includes('mdx')) {
     let {content} = await compileMDX({
       source: postData.content,
-      components: {Frame},
+      components: {Frame, OutlineButton},
       options: {
         //front matter was already parsed, so no need to do so here
         parseFrontmatter: false

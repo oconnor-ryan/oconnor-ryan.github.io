@@ -8,7 +8,7 @@ export interface ArcadeGame {
 export const GAMES: ArcadeGame[] = [
   {
     title: "I am the Airforce!",
-    game_url: "/arcade/game/i-am-the-airforce/index.html",
+    game_url: "/blog/post/i-am-the-airforce-godot-edition",
     img_url: "/arcade/game/i-am-the-airforce/Thumbnail.jpg",
     caption: "A remake of my first ever video game from my 1st year programming in high school. Created using Godot 4.3."
   }
