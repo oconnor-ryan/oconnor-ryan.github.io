@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "commonjs",
+  "engines": {
+    "node": ">=16.0.0 <17.0.0",
+    "npm": ">=8.0.0 <9.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build && node after-build-script.js",
@@ -10,9 +14,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@types/node": "20.2.4",
-    "@types/react": "18.2.7",
-    "@types/react-dom": "18.2.4",
     "feed": "^4.2.2",
     "gray-matter": "^4.0.3",
     "next": "13.4.4",
@@ -20,10 +21,13 @@
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "remark": "^14.0.3",
-    "remark-html": "^15.0.2",
-    "typescript": "5.0.4"
+    "remark-html": "^15.0.2"
   },
   "devDependencies": {
-    "sass": "^1.62.1"
+    "sass": "^1.62.1",
+    "@types/node": "20.2.4",
+    "@types/react": "18.2.7",
+    "@types/react-dom": "18.2.4",
+    "typescript": "5.0.4"
   }
 }
