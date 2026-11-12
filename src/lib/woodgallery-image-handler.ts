@@ -1,19 +1,11 @@
-import metadata from "@/wood-image-metadata.json";
+import { WOOD_GALLERY_IMAGES } from "@/lib/wood-gallery-list";
 
 
-interface MetaData {
-  [key: string] : {
-    caption: string,
-  }
-}
 
 export function getImageMetaData() {
-  return Object.keys(metadata).map(url => ({
-    imageUrl: url, 
-    caption: (metadata as MetaData)[url].caption
-  }));
+  return WOOD_GALLERY_IMAGES;
 }
 
 export function getImageUrls() {
-  return Object.keys(metadata);
+  return WOOD_GALLERY_IMAGES.map(i => i.img_url)
 }
