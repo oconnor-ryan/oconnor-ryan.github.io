@@ -48,7 +48,10 @@ I've decided to make this website a static, multi-page application that users ca
 
 ### Static
 
-This is a static web application, meaning that the web server simply serves all website files without modification to all visitors. The server does not dynamically alter the contents of files nor can it add or remove files. This makes the website both secure and cheap to host. 
+This is a static web application, meaning that the web server simply serves all website files without modification to all visitors. The server does not dynamically alter the contents of files nor can it add or remove files. This makes the website both easy and cheap to host. 
+
+This is also why I set the NextJS `output` option to `export`, since we don't need to use the server-side functionalities that NextJS provides. Instead, we use NextJS to take advantage of its ability to statically generate our web pages at build time, allowing us to build web pages from MDX files and to allow pagination without the need for server-side code nor client-side Javascript.
+
 
 ### Multi-Page
 
@@ -59,6 +62,18 @@ Because I'm using NextJS, I'm taking advantage of its ability to render React co
 
 By doing this, it ensures that my website retains all of its important functionalities, like navigation and displaying data, even without Javascript enabled on the browser.
 
+
+### Use of JSX `dangerouslySetHTML` property
+Because this project builds the website statically, using the (`dangerouslySetHTML`)[https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html] property is fine as long as I make sure the HTML that is injected comes from a trusted source, such as:
+
+- Local MDX files, *written by me*
+- Inline Javascript, *written by me*
+- Inline HTML, *written by me*
+- Variables from SCSS files, *written by me*
+
+I emphasize "*written by me*" because I should never inject HTML from any untrusted third-party resource at build time.
+
+In the future, however, I do want to reduce my usage of this property down to 0, if possible.
 
 
 
