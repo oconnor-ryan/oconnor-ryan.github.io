@@ -1,9 +1,9 @@
 import styles from '@/styles/article.module.scss';
 import Frame from '@/components/frame';
-import {MDXPage} from '@/lib/markdown-jsx-loader'
+import {MDXFileData} from '@/lib/markdown-jsx-loader'
 import { PropsWithChildren } from 'react';
 
-export default function MDXArticle({mdxData, children} : PropsWithChildren<{mdxData: MDXPage}>) {
+export default function MDXArticle({mdxData, children} : PropsWithChildren<{mdxData: MDXFileData}>) {
   const data = mdxData
 
   

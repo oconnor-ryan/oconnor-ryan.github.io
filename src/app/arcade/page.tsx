@@ -6,7 +6,7 @@ import Frame from "@/components/frame";
 import PageNavigator from "@/components/page-navigator";
 import styles from "./page.module.scss";
 
-export const GAMES_PER_PAGE = 20;
+const GAMES_PER_PAGE = 20;
 
 
 export default function Arcade({params}: {params: {page: string}}) {

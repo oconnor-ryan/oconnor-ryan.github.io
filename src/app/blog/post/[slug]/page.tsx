@@ -1,13 +1,8 @@
-import {getSlugsToAllPosts, getPostDataFromSlug, searchForNextRelatedPosts, getTagsFromSlug} from '@/lib/blog-post-handler';
-import { generateRSSFeedFiles } from '@/lib/blog-post-handler';
-
-
-import BlogCardContainer from '@/components/blog-card-container';
-import TagList from '@/components/tag-container';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation'
 import MDXArticle from '@/components/article/MDXArticle';
-import { markdownFileToPage } from '@/lib/markdown-jsx-loader';
+import { MDXFileData } from '@/lib/markdown-jsx-loader';
+import blogPostFetcher from '@/lib/blog/blog-post-fetcher';
 
 
 
@@ -34,38 +29,32 @@ export async function generateStaticParams() {
     Weird Bug?: When running 'next build', the RSS feeds will only be generated if 
     the generateStaticParams method does NOT return an empty list
   */
-  await generateRSSFeedFiles(); 
+  await blogPostFetcher.generateRSSFeeds(null); 
 
-  return getSlugsToAllPosts().map(slug => ({slug: slug}));
+  return blogPostFetcher.getAllTitleSlugs().map(slug => ({slug: slug}));
 }
 
 export function generateMetadata({params}: {params: {slug: string}}) : Metadata {
-  let postData = getPostDataFromSlug(params.slug)!;
+  const postData = blogPostFetcher.getPostMetadata(params.slug);
+  blogPostFetcher
+  if(!postData) {
+    return {}
+  }
   return {
-    title: postData.frontMatter.title,
-    description: postData.frontMatter.description
+    title: postData.fm.title,
+    description: postData.fm.description
   };
 }
 
 export default async function Post({params} : {params: {slug: string}}) {
-  const postData = getPostDataFromSlug(params.slug);
-
-  if(!postData) {
-    notFound();
+  const post = await blogPostFetcher.loadPost(params.slug)
+  if(!post) {
+    notFound()
   }
 
-  //as much as I hate immediately-invoked functions, using one here allows mdxData to be a constant
-  const mdxData = await (async () => {
-    try {
-      return await markdownFileToPage(`posts/${params.slug}.mdx`)
-    } catch(e) {
-      notFound()
-    }
-  })()
-
-
   
-  const postTags = getTagsFromSlug(postData.slug);
+  /*
+  const postTags = getTagsFromSlug(params.slug);
 
   const relatedPosts = searchForNextRelatedPosts(postData, 3);
 
@@ -76,15 +65,21 @@ export default async function Post({params} : {params: {slug: string}}) {
     : 
     <BlogCardContainer posts={relatedPosts}/>
   ;
+  */
 
+  const mdxData: MDXFileData = {
+    jsx: post.jsx,
+    meta: post.meta.fm
+  }
 
   return (
     <MDXArticle mdxData={mdxData}>
       <h2>Thanks For Reading My Post! Here's Some Other Posts You May Like:</h2>
-      {relatedPostJSX}
-
+      {/*relatedPostJSX*/}
+      {/*
       <h2>Tags Used By This Post</h2>
       <TagList tags={postTags}/>
+      */}
     </MDXArticle>
   );
 }

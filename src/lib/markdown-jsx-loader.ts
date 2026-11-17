@@ -7,19 +7,19 @@ import path from 'path'
 
 
 
-interface PageMetadata {
+export interface MDXFrontMatter {
   title: string,
   description: string,
   thumbnailSrc: string,
   thumbnailCaption: string,
-  date: Date | undefined,
+  date: Date,
   tags: string[],
   draft: boolean
 }
 
-export interface MDXPage {
+export interface MDXFileData {
   jsx: JSX.Element,
-  meta: PageMetadata
+  meta: MDXFrontMatter
 }
 
 
@@ -40,13 +40,13 @@ async function parseMarkdown(markdown: string) : Promise<JSX.Element> {
 }
 
 
-function parseFrontMatter(m: {[key: string]: any} ): PageMetadata {
+function parseFrontMatter(m: {[key: string]: any} ): MDXFrontMatter {
   return {
     title: m.title ?? "",
     description: m.description ?? "",
     thumbnailSrc: m.thumbnailSrc ?? "",
     thumbnailCaption: m.thumbnailCaption ?? "",
-    date: m.date ? new Date(m.date) : undefined,
+    date: new Date(m.date),
     tags: m.tags ?? [],
 
     //draft is only true if it is set to 1 or true, false otherwise
@@ -55,7 +55,7 @@ function parseFrontMatter(m: {[key: string]: any} ): PageMetadata {
 }
 
 
-export function markdownFileGetFrontMatter(filePath: string) {
+export function loadMarkdownFileFrontMatter(filePath: string) {
   const absfilePath = path.resolve(BASE_DIR, filePath)
   const fileContent = fs.readFileSync(absfilePath)
 
@@ -65,7 +65,7 @@ export function markdownFileGetFrontMatter(filePath: string) {
 
 }
 
-export async function markdownFileToPage(filePath: string): Promise<MDXPage>{
+export async function loadMarkdownFileFull(filePath: string): Promise<MDXFileData>{
 
   const absfilePath = path.resolve(BASE_DIR, filePath)
 

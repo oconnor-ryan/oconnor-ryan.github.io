@@ -68,7 +68,7 @@ const allTags: TagWrapper[] = ( () => {
 
 
 function getFiles() {
-  return fs.readdirSync(path.resolve(POST_DIR));
+  return fs.readdirSync(path.resolve(POST_DIR), {withFileTypes: true}).filter(f => f.isFile()).map(f => f.name);
 }
 
 function getPostData(fileName: string) : PostData {
@@ -103,8 +103,8 @@ export function getPostDataSortedByDate() {
 
   const canAddPost = (post: PostData) => {
     //if running in development environment, retrieve all posts, including drafts.
-    //if running in production environment, only retrieve the posts that are not drafts unless USE_DRAFTS is not set to 1
-    return process.env.NODE_ENV == 'development' || process.env.USE_DRAFTS == '1' || !post.frontMatter.draft;
+    //if running in production environment, only retrieve the posts that are not drafts
+    return process.env.NODE_ENV == 'development' ||  !post.frontMatter.draft;
   };
 
   for(let file of files) {

@@ -1,0 +1,427 @@
+import {Category, Post, PostMetadata, SlugWrapper} from "./types"
+import fs from 'fs'
+import path from 'path'
+import { loadMarkdownFileFrontMatter, loadMarkdownFileFull } from "../markdown-jsx-loader"
+import { Feed } from "feed"
+
+
+const POSTS_DIR = "./src/posts"
+
+
+interface TitleToPostMetaMap {
+  [slugs: string]: {
+    filename: string,
+    cat: Category
+  }
+}
+
+
+interface PostMetadataPaginatedResult {
+  posts: PostMetadata[]
+  total_pages: number
+}
+
+function slugify(s: string) {
+  //replace any character that is not a letter or number to a hyphen, then convert every letter to lowercase
+  return s.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase()
+}
+
+function findCategories(): Category[] {
+  //rather than placing categories in the front-matter, we will instead take advantage of the folder hierarchy under /src/posts to
+  //construct categories.
+
+  function _findCategories(filePath: string, parent: Category | null): Category[] {
+
+    //Node 16 does not support recursive option for fs.readdir, so we'll do it manually
+    const dirEntries = fs.readdirSync(filePath, { withFileTypes: true})
+
+
+    const dirs = dirEntries.filter((f) => f.isDirectory()).map(f => f.name)
+
+    //the file name (without the extension) is used as the slug within the URL.
+    const posts_file_names = dirEntries.filter((f) => f.isFile() && f.name.toLowerCase().endsWith(".mdx")).map(f => f.name)
+    const post_slugs: SlugWrapper[] = posts_file_names.map(f => {
+      const almost_slug = slugify(f)
+      return {
+        slug: almost_slug.slice(0, almost_slug.lastIndexOf(".mdx")),
+        name: f
+      }
+    })
+
+    //now that we know this parent's total number of posts and their titles, update 
+    //the parent now with those values
+    if(parent) {
+      parent.total_posts = post_slugs.length
+      parent.post_title_slugs = post_slugs
+    }
+      
+    const rtn: Category[] = []
+
+    //base case triggers if no categories are returned from readdirSync
+    if(dirs.length == 0) {
+      return rtn
+    }
+
+
+    for(const d of dirs) {
+      let cat: Category = {
+        name: d, 
+        slug: slugify(d), 
+        parent: parent, 
+
+        //we don't know these values yet
+        children: [], 
+        post_title_slugs: [],
+        total_posts: 0
+      }
+      cat.children = _findCategories(path.resolve(filePath, d), cat)
+
+      //make sure to add up posts from all child Categories
+      for(const c of cat.children) {
+        cat.total_posts += c.total_posts
+      }
+      rtn.push(cat)
+    }
+
+    return rtn;
+  }
+
+
+  //recursively search the POSTS_DIR for every category/subcategory, which will return the following type:
+  const rtn = _findCategories(POSTS_DIR, null)
+
+  return rtn
+}
+
+
+function generateTitleToCategoryMapper(cache: BlogPostCache): TitleToPostMetaMap {
+  let rtn: TitleToPostMetaMap = {}
+
+  function _mapTitleToCategory(cats: Readonly<Category[]>, map: TitleToPostMetaMap) {
+    for(const cat of cats) {
+      for(const title of cat.post_title_slugs) {
+        map[title.slug] = {cat: cat, filename: title.name}
+      }
+      _mapTitleToCategory(cat.children, map)
+    }
+  }
+
+  _mapTitleToCategory(cache.getCategories(), rtn)
+
+  
+  return rtn
+}
+
+function slugListToCategory(cats: Readonly<Category[]>, category_slugs: string[]): Category | null {
+  let list: Category[] = [...cats] //shallow copy of each category.
+  let cat: Category | null = null
+  for(const s of category_slugs) {
+    const c = list.find(c => slugify(c.name) == s)
+    if(!c) {
+      return null;
+    }
+    list = c.children
+    cat = c
+  }
+
+  return cat
+}
+
+function categoryToSlugPath(cat: Category): SlugWrapper[] {
+  const list: SlugWrapper[] = []
+
+  let c: Category | null = cat
+  while(c) {
+    //place new elements at start of array. Since the slug path must be sorted from ancestors to descendants,
+    //and we iterate over the Category from descendant to ancestor, this allows us to keep the order correct.
+    list.unshift({slug: c.slug, name: c.name})
+    c = c.parent
+  }
+  return list
+}
+
+function categoryDirPath(cat: Category) {
+  const wrappers = categoryToSlugPath(cat)
+
+  return path.resolve(POSTS_DIR, ...wrappers.map(w => w.name))
+
+  
+}
+
+
+class BlogPostCache {
+  /*
+    This is a in-memory cache used to efficiently load blog posts and related data.
+  */
+
+  /*
+    Rather than constantly reading the file system, we will store all categories into memory at once as a array of trees
+    representing the category hierarchy. Because there will likely never be more that 1000 categories, memory usage here is 
+    minimal.
+  */
+  private categories: Category[] = [] //empty list means that no categories are loaded
+  
+  
+  /*
+  Because blog post MDX files are not stored in a flat list anymore and must be uniquely 
+  identifiable via their slugified titles, we need a quick and easy way to search for a blog post's
+  MDX post via only its title; no categories are provided by the URL to help.
+
+  To allow this, a mapper that maps slugified post titles to their appropriate metadata can be used.
+  For now, we can safely load all post metadata into memory at once because:
+  - This site is statically generated, so the memory footpoint of this will not appear for my users
+  - There will never be more than tens of thousands of posts
+  - I am not loading any files or even front matter from posts. I can get all the info I need based on each post's filepath, keeping memory
+  usage to a minimum even if thousands of posts exist.
+  
+*/
+  private titleSlugToMetadata: TitleToPostMetaMap = {}
+
+  public getCategories(): Readonly<Category[]> {
+    if(this.categories.length == 0) {
+      this.categories = findCategories()
+    }
+    return this.categories
+  }
+
+  public getTitleSlugsToMetadataMap(): Readonly<TitleToPostMetaMap> {
+    if(Object.keys(this.titleSlugToMetadata).length == 0) {
+      this.titleSlugToMetadata = generateTitleToCategoryMapper(this)
+    }
+    return this.titleSlugToMetadata
+  }
+
+
+}
+
+class BlogPostFetcher {
+  private cache: BlogPostCache
+
+  constructor(cache: BlogPostCache) {
+    this.cache = cache
+  }
+
+  public getPostMetadata(title_slug: string): PostMetadata | null {
+    const meta = this.cache.getTitleSlugsToMetadataMap()[title_slug]
+    if(!meta) {
+      return null
+    }
+
+    const dirpath = path.resolve(POSTS_DIR, ...(categoryToSlugPath(meta.cat).map(c => c.name)))
+    const filepath = path.resolve(dirpath, meta.filename)
+  
+    const data = loadMarkdownFileFrontMatter(filepath)
+
+    return {
+      fm: data,
+      category: meta.cat,
+      slug: title_slug
+    }
+  }
+
+  public getCategorySlugPlusPageCombinations(posts_per_page: number) {
+    //generate all possible combinations of slugs as a flat list of lists
+    
+    interface CatPath {
+      slug_list: string[],
+      total_posts: number
+    }
+  
+    function generatePathsFromCategories(cats: Readonly<Category[]>): CatPath[] {
+      const catList: CatPath[] = []
+      for(const c of cats) {
+        //add current category's slug path + total posts for current category
+        catList.push({
+          slug_list: categoryToSlugPath(c).map(w => w.slug),
+          total_posts: c.total_posts
+        })
+  
+        //add current category's children's slug paths
+        const lists = generatePathsFromCategories(c.children)
+  
+        //note that empty lists will not add any new elements to the urlList
+        catList.push(...lists)
+      }
+      return catList;
+    }
+    
+    const flatCategorySlugLists: CatPath[] = generatePathsFromCategories(this.cache.getCategories());
+  
+    //now that we have a flat list of all possible category URLs + the number of posts within each URL, we simply 
+    //append the approprate number of pages to each flat list.
+  
+  
+    //includes URLs for all categories as an array of path segments.
+    //Also includes paginated path segments for each category URL with more than 1 page
+    const finalList: string[][] = []
+  
+    for(const catPath of flatCategorySlugLists) {
+      finalList.push(catPath.slug_list)
+  
+      //check number of pages. If there's more than one, we need to create URLs for Page 2, Page 3, and so on
+      const numPages = Math.trunc(catPath.total_posts / posts_per_page) + 1;
+      
+      for(let page = 2; page < numPages; page++) {
+        finalList.push([...catPath.slug_list, String(page)])
+      }
+    }
+  
+  
+    return finalList
+  }
+
+  public getAllTitleSlugs(): string[] {
+    return Object.keys(this.cache.getTitleSlugsToMetadataMap())
+  }
+
+  public getPostListPaginated(category_slugs: string[], page: number, posts_per_page: number, include_drafts: boolean = false): PostMetadataPaginatedResult {
+    //NextJS Dynamic Routes will give us an array of strings representing the URL path.
+    //Example: The /c/[...categories] Dynamic route allows URLS like /c/a, /c/a/b, etc.
+    //So /c/a gets converted into ["a"] and /c/a/b gets converted to ["a", "b"]
+  
+  
+    const leafCategory = slugListToCategory(this.cache.getCategories(), category_slugs)
+    if(!leafCategory) {
+      return {
+        posts: [],
+        total_pages: 0
+      }
+    }
+  
+    //maybe we can "paginate" the files we load. So we may load 100 files at once, sort them, discard the frontmatter that
+    //does not fit on the page, then repeat until all files are read and the sorted list is achieved?
+  
+    const dirpath = categoryDirPath(leafCategory)
+  
+    const posts: PostMetadata[] = []
+  
+  
+    //TODO: for now, we will only do top-level posts, but we will need to expand to allow posts within ALL SUBCATEGORIES
+    for(const slug of leafCategory.post_title_slugs) {
+      const fm = loadMarkdownFileFrontMatter(path.resolve(dirpath, slug.name))
+      posts.push({
+        category: leafCategory,
+        fm: fm,
+        slug: slug.slug
+      })
+    }
+  
+    //sort from newest to oldest
+    posts.sort((a, b) => {
+      return b.fm.date.getTime() - a.fm.date.getTime()
+    })
+  
+    const start = posts_per_page * (page - 1); 
+    const end = start + posts_per_page;
+  
+    return {
+      posts: posts.slice(start, end),
+      total_pages: leafCategory.total_posts
+    }
+  }
+
+
+
+  public async loadPost(title_slug: string): Promise<Post | null> {
+    const meta = this.cache.getTitleSlugsToMetadataMap()[title_slug]
+    
+    if(!meta) {
+      return null;
+    }
+  
+    const dirpath = path.resolve(POSTS_DIR, ...(categoryToSlugPath(meta.cat).map(c => c.name)))
+    const filepath = path.resolve(dirpath, meta.filename)
+  
+    const data = await loadMarkdownFileFull(filepath)
+  
+    return {
+      jsx: data.jsx,
+      meta: {
+        fm: data.meta,
+        category: meta.cat,
+        slug: title_slug
+      },
+    }
+  
+  }
+
+  public async generateRSSFeeds(cat: Category | null) {
+    /*
+      If receiving a null category, generate the RSS feed that tracks EVERY POST.
+      Otherwise, only generate the RSS feed for posts within this specific category
+    */
+
+    //TODO: Generate only for the category passed into this function.
+
+
+    /*
+      This function is run only ONCE.
+      It generates the RSS feed files for RSS2, JSON Feed, and Atom Feed based on the posts made
+      and writes them into the ./public/feed directory
+    */
+  
+    const feed = new Feed({
+      title: "Ryan O'Connor's Personal Blog",
+      description: "A blog about programming and woodworking.",
+      link: process.env.BASE_URL!,
+      id: process.env.BASE_URL!,
+      language: "en",
+      copyright: "All Rights Reserved 2023, Ryan O'Connor",
+      favicon: `${process.env.BASE_URL!}/favicon.ico`,
+      author: {
+        name: "Ryan O'Connor",
+        email: "oconnor.ryan.m@proton.me",
+        link: process.env.BASE_URL!
+      },
+      feedLinks: {
+        json: `${process.env.BASE_URL!}/feed/rss.json`,
+        rss2: `${process.env.BASE_URL!}/feed/rss.xml`,
+        atom: `${process.env.BASE_URL!}/feed/atom.xml`
+      }
+    });
+
+
+
+    //get metadata from all posts, filter out null results (though null should never be returned unless I delete posts during a build)
+    const allPosts = this.getAllTitleSlugs().map(t => this.getPostMetadata(t)).filter(m => !!m)
+
+    //sort from newest to oldest
+    allPosts.sort((a, b) => {
+      return b.fm.date.getTime() - a.fm.date.getTime()
+    })
+
+    for(const postData of allPosts) {
+      feed.addItem({
+        title: postData.fm.title,
+        id: `${postData.slug}`, //every slug must be unique, so use it as a ID
+        link: `${process.env.BASE_URL!}/blog/post/${postData.slug}`,
+      //   content: postData.content, MDX cannot be parsed to HTML statically, so content from it cannot be nicely formatted in RSS feed
+        category: [{
+          name: postData.category.name
+        }],
+        //image URL is not correctly generated, so I'm ignoring it.
+        image: postData.fm.thumbnailSrc ? `${process.env.BASE_URL!}${postData.fm.thumbnailSrc}` : undefined,
+        description: postData.fm.description,
+        date: postData.fm.date
+      });
+    }
+  
+    //Must create the feed folder manually, otherwise trying to write
+    //the RSS files to a folder that does not exist will throw an
+    //error in production
+    fs.mkdirSync(path.resolve("./public/feed"), {recursive: true});
+  
+    fs.writeFileSync(path.resolve("./public/feed/rss.json"), feed.json1());
+    fs.writeFileSync(path.resolve("./public/feed/rss.xml"), feed.rss2());
+    fs.writeFileSync(path.resolve("./public/feed/atom.xml"), feed.atom1());
+  }
+
+
+}
+
+
+
+
+//singleton pattern.
+//Because Javascript modules only load once, importing this across multiple files will reuse the same cache instance
+export default new BlogPostFetcher(new BlogPostCache())
