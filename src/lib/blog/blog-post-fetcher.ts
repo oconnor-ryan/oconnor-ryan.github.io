@@ -8,11 +8,13 @@ import { Feed } from "feed"
 const POSTS_DIR = "./src/posts"
 
 
+interface PostMetaSmall {
+  filename: string,
+  cat: Category
+}
+
 interface TitleToPostMetaMap {
-  [slugs: string]: {
-    filename: string,
-    cat: Category
-  }
+  [slugs: string]: PostMetaSmall
 }
 
 
@@ -112,8 +114,8 @@ function generateTitleToCategoryMapper(cache: BlogPostCache): TitleToPostMetaMap
   return rtn
 }
 
-function slugListToCategory(cats: Readonly<Category[]>, category_slugs: string[]): Category | null {
-  let list: Category[] = [...cats] //shallow copy of each category.
+function slugListToCategory(top_level_categories: Readonly<Category[]>, category_slugs: string[]): Category | null {
+  let list: Category[] = [...top_level_categories] //shallow copy of each category.
   let cat: Category | null = null
   for(const s of category_slugs) {
     const c = list.find(c => slugify(c.name) == s)
@@ -146,6 +148,12 @@ function categoryDirPath(cat: Category) {
   return path.resolve(POSTS_DIR, ...wrappers.map(w => w.name))
 
   
+}
+
+
+function loadFrontMatterFromMeta(m: PostMetaSmall) {
+  const dirpath = categoryDirPath(m.cat)
+  return loadMarkdownFileFrontMatter(path.resolve(dirpath, m.filename))
 }
 
 
@@ -201,6 +209,10 @@ class BlogPostFetcher {
     this.cache = cache
   }
 
+  public categoryToSlugList(cat: Category) {
+    return categoryToSlugPath(cat).map(w => w.slug)
+  }
+
   public getPostMetadata(title_slug: string): PostMetadata | null {
     const meta = this.cache.getTitleSlugsToMetadataMap()[title_slug]
     if(!meta) {
@@ -217,6 +229,18 @@ class BlogPostFetcher {
       category: meta.cat,
       slug: title_slug
     }
+  }
+
+  public getCategories(category_slugs: string[]): Readonly<Category[]> {
+    const cats = this.cache.getCategories()
+    if(category_slugs.length == 0) {
+      return cats
+    }
+    const cat = slugListToCategory(cats, category_slugs)
+    if(!cat) {
+      return []
+    }
+    return cat.children
   }
 
   public getCategorySlugPlusPageCombinations(posts_per_page: number) {
@@ -274,6 +298,7 @@ class BlogPostFetcher {
     return Object.keys(this.cache.getTitleSlugsToMetadataMap())
   }
 
+
   public getPostListPaginated(category_slugs: string[], page: number, posts_per_page: number, include_drafts: boolean = false): PostMetadataPaginatedResult {
     //NextJS Dynamic Routes will give us an array of strings representing the URL path.
     //Example: The /c/[...categories] Dynamic route allows URLS like /c/a, /c/a/b, etc.
@@ -318,6 +343,32 @@ class BlogPostFetcher {
       posts: posts.slice(start, end),
       total_pages: leafCategory.total_posts
     }
+  }
+
+  public getMostRecentPostsList(num_posts: number): PostMetadata[] {
+    const titleSlugs = this.getAllTitleSlugs()
+    const posts: PostMetadata[] = []
+    for(const t of titleSlugs) {
+      const meta = this.cache.getTitleSlugsToMetadataMap()[t]
+      if(!meta) {
+        continue;
+      }
+      const fm = loadFrontMatterFromMeta(meta)
+      posts.push({
+        fm: fm,
+        slug: t,
+        category: meta.cat
+      })
+    }
+
+    //sort from newest to oldest
+    posts.sort((a, b) => {
+      return b.fm.date.getTime() - a.fm.date.getTime()
+    })
+
+
+
+    return posts.slice(0, num_posts)
   }
 
 

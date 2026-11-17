@@ -1,14 +1,14 @@
 import { CSSProperties } from 'react';
 import styles from './tag-container.module.scss';
 
-import { TagWrapper } from '@/lib/blog-post-handler';
+import { SlugWrapper } from '@/lib/blog/types';
 import OutlineButton from './outline-button';
 
-export default function TagList({tags, css, activeTag, dontLinkTags}: 
+export default function TagList({slugs, css, activeSlug, dontLinkTags}: 
   {
-    tags: TagWrapper[], 
+    slugs: SlugWrapper[], 
     css?: CSSProperties, 
-    activeTag?: TagWrapper, //the tag that is highlighted in this tag list
+    activeSlug?: SlugWrapper, //the tag that is highlighted in this tag list
 
     /* if true, dont wrap <a> around OutlineButtons
       This prevents React hydration errors from occurring as a result
@@ -28,11 +28,11 @@ export default function TagList({tags, css, activeTag, dontLinkTags}:
 ) {
   return <div style={css} className={styles.tagList}>
     {
-      tags.map(tagWrapper => <OutlineButton 
-        key={tagWrapper.tag} 
-        str={tagWrapper.tag} 
-        href={dontLinkTags ? undefined : `/blog/${tagWrapper.urlTag}`} 
-        active={activeTag === tagWrapper}
+      slugs.map(s => <OutlineButton 
+        key={s.slug} 
+        str={s.name} 
+        href={dontLinkTags ? undefined : `/blog/${s.slug}`} 
+        active={s === activeSlug}
         interactable={!dontLinkTags}
       />)
     }

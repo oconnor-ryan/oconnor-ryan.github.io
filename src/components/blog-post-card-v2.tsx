@@ -1,5 +1,6 @@
 import styles from "./blog-post-card.module.scss";
 import { PostMetadata } from '@/lib/blog/types'
+import TagList from "./tag-container";
 
 export default function BlogPostCardV2({post}: {post: PostMetadata}) {
 
@@ -11,6 +12,17 @@ export default function BlogPostCardV2({post}: {post: PostMetadata}) {
       <h4 className={styles.title}>{post.fm.title}</h4>
       <p className={styles.date}>{post.fm.date.toLocaleDateString()}</p>
       <p className={styles.desc}>{post.fm.description}</p>
+      <TagList 
+        slugs={[{slug: post.category.slug, name: post.category.name}]} 
+        css={{
+          width: '90%',
+          margin: '1em auto', 
+          fontSize: '0.7em', 
+          padding: '0em', 
+          gridTemplateColumns: 'repeat(auto-fit, 150px)'
+        }} 
+        dontLinkTags={true}
+      />
     </a>
   );
 }

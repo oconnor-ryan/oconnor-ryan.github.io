@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import MDXArticle from '@/components/article/MDXArticle';
 import { MDXFileData } from '@/lib/markdown-jsx-loader';
 import blogPostFetcher from '@/lib/blog/blog-post-fetcher';
+import OutlineButton from '@/components/outline-button';
 
 
 
@@ -52,34 +53,25 @@ export default async function Post({params} : {params: {slug: string}}) {
     notFound()
   }
 
-  
-  /*
-  const postTags = getTagsFromSlug(params.slug);
-
-  const relatedPosts = searchForNextRelatedPosts(postData, 3);
-
-  //if there are no other posts available, tell the user that there are no more posts and
-  //that more will be coming soon. Otherwise, display 1-3 other posts
-  const relatedPostJSX = relatedPosts.length == 0 ? 
-    <></>
-    : 
-    <BlogCardContainer posts={relatedPosts}/>
-  ;
-  */
 
   const mdxData: MDXFileData = {
     jsx: post.jsx,
     meta: post.meta.fm
   }
 
-  return (
+
+  //TODO: Instead of selecting related posts based only off of similar categories or post dates, embed related posts directly in the frontmatter of a article.
+  //This would allow me to update the related articles to point to the next and previous parts of the post.
+  return <>
+    <div style={{marginTop: '2em'}}></div>
+    <OutlineButton
+      str={`Back to ${post.meta.category.name}`}
+      interactable={true}
+      href={`/blog/${blogPostFetcher.categoryToSlugList(post.meta.category).join("/")}`}
+    />
     <MDXArticle mdxData={mdxData}>
-      <h2>Thanks For Reading My Post! Here's Some Other Posts You May Like:</h2>
+      {/*<h2>Thanks For Reading My Post! Here's Some Other Posts You May Like:</h2>*/}
       {/*relatedPostJSX*/}
-      {/*
-      <h2>Tags Used By This Post</h2>
-      <TagList tags={postTags}/>
-      */}
     </MDXArticle>
-  );
+  </>;
 }
