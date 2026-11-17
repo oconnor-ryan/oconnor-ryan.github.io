@@ -21,7 +21,6 @@ export default function BlogPostCardV2({post}: {post: PostMetadata}) {
           padding: '0em', 
           gridTemplateColumns: 'repeat(auto-fit, 150px)'
         }} 
-        dontLinkTags={true}
       />
     </a>
   );

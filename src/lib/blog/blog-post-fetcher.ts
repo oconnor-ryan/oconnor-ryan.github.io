@@ -1,8 +1,9 @@
-import {Category, Post, PostMetadata, SlugWrapper} from "./types"
+import {Category, Post, PostMetadata} from "./types"
 import fs from 'fs'
 import path from 'path'
 import { loadMarkdownFileFrontMatter, loadMarkdownFileFull } from "../markdown-jsx-loader"
 import { Feed } from "feed"
+import { slugify, SlugWrapper } from "@/lib/utils"
 
 
 const POSTS_DIR = "./src/posts"
@@ -23,16 +24,21 @@ interface PostMetadataPaginatedResult {
   total_pages: number
 }
 
-function slugify(s: string) {
-  //replace any character that is not a letter or number to a hyphen, then convert every letter to lowercase
-  return s.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase()
-}
+
 
 function findCategories(): Category[] {
   //rather than placing categories in the front-matter, we will instead take advantage of the folder hierarchy under /src/posts to
   //construct categories.
 
   function _findCategories(filePath: string, parent: Category | null): Category[] {
+
+    function slugifyMDXFilename(filename: string) {
+      const nameNoExt = filename.slice(0, filename.lastIndexOf(".mdx"))
+      return {
+        slug: slugify(nameNoExt),
+        name: filename
+      }
+    }
 
     //Node 16 does not support recursive option for fs.readdir, so we'll do it manually
     const dirEntries = fs.readdirSync(filePath, { withFileTypes: true})
@@ -42,13 +48,7 @@ function findCategories(): Category[] {
 
     //the file name (without the extension) is used as the slug within the URL.
     const posts_file_names = dirEntries.filter((f) => f.isFile() && f.name.toLowerCase().endsWith(".mdx")).map(f => f.name)
-    const post_slugs: SlugWrapper[] = posts_file_names.map(f => {
-      const almost_slug = slugify(f)
-      return {
-        slug: almost_slug.slice(0, almost_slug.lastIndexOf(".mdx")),
-        name: f
-      }
-    })
+    const post_slugs: SlugWrapper[] = posts_file_names.map(f => slugifyMDXFilename(f))
 
     //now that we know this parent's total number of posts and their titles, update 
     //the parent now with those values

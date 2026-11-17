@@ -1,10 +1,7 @@
 import { MDXFrontMatter } from "@/lib/markdown-jsx-loader"
+import { SlugWrapper } from "@/lib/utils"
 
 
-export interface SlugWrapper {
-  slug: string
-  name: string
-}
 
 export interface Category {
   name: string

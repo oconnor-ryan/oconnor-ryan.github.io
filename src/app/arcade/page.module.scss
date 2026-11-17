@@ -49,13 +49,4 @@
     line-height: 2em;
   }
 
-  .gameContainer {
-    width: 100%;
-    display: grid;
-    grid-auto-rows: 1fr;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 0.5fr));
-    gap: 1em;
-    justify-content: left;
-  }
-
 }

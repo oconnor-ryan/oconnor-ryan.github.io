@@ -1,16 +1,16 @@
 import { CSSProperties } from 'react';
 import styles from './tag-container.module.scss';
 
-import { SlugWrapper } from '@/lib/blog/types';
+import { SlugWrapper } from '@/lib/utils';
 import OutlineButton from './outline-button';
 
-export default function TagList({slugs, css, activeSlug, dontLinkTags}: 
+export default function TagList({slugs, css, activeSlug, tagLinkBase}: 
   {
     slugs: SlugWrapper[], 
     css?: CSSProperties, 
     activeSlug?: SlugWrapper, //the tag that is highlighted in this tag list
 
-    /* if true, dont wrap <a> around OutlineButtons
+    /* if defined, dont wrap <a> around OutlineButtons
       This prevents React hydration errors from occurring as a result
       of wrapping the <a> in Outline Button inside another parent element
       with a <a> tag. For example:
@@ -23,7 +23,7 @@ export default function TagList({slugs, css, activeSlug, dontLinkTags}:
       and cause a React hydration error. For more information:
       https://nextjs.org/docs/messages/react-hydration-error
     */
-    dontLinkTags?: boolean 
+    tagLinkBase?: string 
   }
 ) {
   return <div style={css} className={styles.tagList}>
@@ -31,9 +31,9 @@ export default function TagList({slugs, css, activeSlug, dontLinkTags}:
       slugs.map(s => <OutlineButton 
         key={s.slug} 
         str={s.name} 
-        href={dontLinkTags ? undefined : `/blog/${s.slug}`} 
+        href={tagLinkBase ? `${tagLinkBase}/${s.slug}` : undefined} 
         active={s === activeSlug}
-        interactable={!dontLinkTags}
+        interactable={!!tagLinkBase}
       />)
     }
   </div>
