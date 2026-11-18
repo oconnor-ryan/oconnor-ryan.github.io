@@ -1,7 +1,7 @@
 ---
 title: I am the Airforce (Godot Edition)
 description: >- 
-  A game that I had worked on in early 2025 when first learning the Godot game engine.
+  A game that I had worked on in 2024 when first learning the Godot game engine.
   It is a remake of my very first video game, originally written in Java.
 
 tags: 
@@ -12,23 +12,12 @@ draft: false
 thumbnailSrc: /arcade/game/i-am-the-airforce/Thumbnail.jpg
 ---
 
-## Link to Game
-<OutlineButton 
-  str="Play Now" 
-  href="/arcade/game/i-am-the-airforce/index.html"
-  newTab={true}
-  css={{
-    display: "block",
-    width: '80%', 
-    margin: '1em auto', 
-    textAlign: 'center',
-    fontSize: '4em'
-  }}
-/>
+{/*Original Godot Project settings set the viewport to 640x320*/}
+<ArcadeGameWindow gameUrl="/arcade/game/i-am-the-airforce/index.html" width={640} height={320}/>
 
-### Game Controls
+## Game Controls
 > I have not designed this game for mobile users or gamepad controllers. 
-Only those withs keyboards will be able to play this game.
+Only those with keyboards will be able to play this game.
 
 The default controls are the following:
 - **W** moves your plane up 

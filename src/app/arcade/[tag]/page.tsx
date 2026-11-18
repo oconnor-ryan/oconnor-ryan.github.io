@@ -3,7 +3,7 @@ import gameFetcher from "@/lib/arcade/arcade-game-fetcher"
 
 
 import styles from "../page.module.scss";
-import ArcadeGameContainer from "@/components/arcade/game-container";
+import ArcadeGameSearchContainer from "@/components/arcade/game-search-container";
 import { GAMES_PER_PAGE } from "@/lib/arcade/types";
 import TagList from "@/components/tag-container";
 
@@ -37,7 +37,7 @@ export default function ArcadeGameList({params}: {params: {tag: string, page: st
       <p className={styles.description}>
         Tag Description will go here, eventually...
       </p>
-      <ArcadeGameContainer gameData={gameData} numPages={numPages} pageNum={pageNum} />
+      <ArcadeGameSearchContainer gameData={gameData} numPages={numPages} pageNum={pageNum} />
 
       
     </main>

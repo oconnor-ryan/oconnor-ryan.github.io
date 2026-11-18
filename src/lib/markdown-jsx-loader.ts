@@ -1,5 +1,5 @@
 import Frame from '@/components/frame';
-import OutlineButton from '@/components/outline-button';
+import ArcadeGameWindow from '@/components/arcade/game-window';
 import fs from 'fs'
 import matter from 'gray-matter';
 import { compileMDX } from 'next-mdx-remote/rsc';
@@ -29,7 +29,7 @@ const BASE_DIR = "./src";
 async function parseMarkdown(markdown: string) : Promise<JSX.Element> {
   const {content} = await compileMDX({
     source: markdown,
-    components: {Frame, OutlineButton},
+    components: {Frame, ArcadeGameWindow},
     options: {
       //front matter was already parsed, so no need to do so here
       parseFrontmatter: false

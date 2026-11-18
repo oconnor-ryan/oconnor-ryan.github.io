@@ -41,6 +41,8 @@ export default function Footer() {
             <li><a href="/" className={styles.title}>About</a></li>
             <li><a href="/woodgallery" className={styles.title}>Wood Gallery</a></li>
             <li><a href="/blog" className={styles.title}>Blog</a></li>
+            <li><a href="/arcade" className={styles.title}>Arcade</a></li>
+
             
             <li><a href="/feed/rss.xml" className={styles.title}>RSS Feed</a></li>
             <li><a href="/feed/rss.json" className={styles.title}>RSS JSON Feed</a></li>

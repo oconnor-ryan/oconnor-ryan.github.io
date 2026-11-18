@@ -417,7 +417,7 @@ class BlogPostFetcher {
       link: process.env.BASE_URL!,
       id: process.env.BASE_URL!,
       language: "en",
-      copyright: "All Rights Reserved 2023, Ryan O'Connor",
+      copyright: "All Rights Reserved 2026, Ryan O'Connor",
       favicon: `${process.env.BASE_URL!}/favicon.ico`,
       author: {
         name: "Ryan O'Connor",

@@ -1,0 +1,23 @@
+@use "wood-theme" as wood;
+
+.gameWindow {
+  display: block;
+  margin: 1em auto;
+  width: 50%;
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 600px;
+    margin: 1em auto;
+    border-radius: 5px;
+
+    //add padding so that border does not cover up game
+    //padding: 30px;
+    @include wood.straight-grain-1-pine-dark-border-bg(30px);
+
+  }
+  
+
+}

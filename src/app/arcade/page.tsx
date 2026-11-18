@@ -3,7 +3,7 @@ import gameFetcher from "@/lib/arcade/arcade-game-fetcher"
 
 
 import styles from "./page.module.scss";
-import ArcadeGameContainer from "@/components/arcade/game-container";
+import ArcadeGameSearchContainer from "@/components/arcade/game-search-container";
 import TagList from "@/components/tag-container";
 
 
@@ -30,7 +30,7 @@ export default function Arcade() {
 
       
 
-      <ArcadeGameContainer gameData={gameData}/>
+      <ArcadeGameSearchContainer gameData={gameData}/>
 
       
     </main>
