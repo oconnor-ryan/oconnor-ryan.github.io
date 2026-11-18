@@ -39,7 +39,6 @@ export default function Footer() {
           <h2>Site Map</h2>
           <ul className={styles.links}>
             <li><a href="/" className={styles.title}>About</a></li>
-            <li><a href="/woodgallery" className={styles.title}>Wood Gallery</a></li>
             <li><a href="/blog" className={styles.title}>Blog</a></li>
             <li><a href="/arcade" className={styles.title}>Arcade</a></li>
 
