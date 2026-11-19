@@ -114,7 +114,7 @@ function generateTitleToCategoryMapper(cache: BlogPostCache): TitleToPostMetaMap
   return rtn
 }
 
-function slugListToCategory(top_level_categories: Readonly<Category[]>, category_slugs: string[]): Category | null {
+function _slugListToCategory(top_level_categories: Readonly<Category[]>, category_slugs: string[]): Category | null {
   let list: Category[] = [...top_level_categories] //shallow copy of each category.
   let cat: Category | null = null
   for(const s of category_slugs) {
@@ -213,6 +213,10 @@ class BlogPostFetcher {
     return categoryToSlugPath(cat).map(w => w.slug)
   }
 
+  public slugListToCategory(slugs: string[]) {
+    return _slugListToCategory(this.cache.getCategories(), slugs)
+  }
+
   public getPostMetadata(title_slug: string): PostMetadata | null {
     const meta = this.cache.getTitleSlugsToMetadataMap()[title_slug]
     if(!meta) {
@@ -236,7 +240,7 @@ class BlogPostFetcher {
     if(category_slugs.length == 0) {
       return cats
     }
-    const cat = slugListToCategory(cats, category_slugs)
+    const cat = _slugListToCategory(cats, category_slugs)
     if(!cat) {
       return []
     }
@@ -290,7 +294,6 @@ class BlogPostFetcher {
       }
     }
   
-  
     return finalList
   }
 
@@ -305,7 +308,7 @@ class BlogPostFetcher {
     //So /c/a gets converted into ["a"] and /c/a/b gets converted to ["a", "b"]
   
   
-    const leafCategory = slugListToCategory(this.cache.getCategories(), category_slugs)
+    const leafCategory = _slugListToCategory(this.cache.getCategories(), category_slugs)
     if(!leafCategory) {
       return {
         posts: [],
@@ -434,8 +437,23 @@ class BlogPostFetcher {
 
 
     //get metadata from all posts, filter out null results (though null should never be returned unless I delete posts during a build)
-    const allPosts = this.getAllTitleSlugs().map(t => this.getPostMetadata(t)).filter(m => !!m)
+    
+    const allPosts = (() => {
+      //NOTE: I'm doing this instead of the following:
+      //   const allPosts: PostMetadata[] = this.getAllTitleSlugs().map(t => this.getPostMetadata(t)).filter(p => !!p)
+      //Because Typescript cannot figure out that my filter removes all NULL elements already.
+      //So I'll do it manually inside a immediately invoked function (to allow const) to get the compiler to shut up.
+      const a = this.getAllTitleSlugs().map(t => this.getPostMetadata(t))
+      const res: PostMetadata[] = []
+      for(const e of a) {
+        if(e) {
+          res.push(e)
+        }
+      }
+      return res
+    })()
 
+    
     //sort from newest to oldest
     allPosts.sort((a, b) => {
       return b.fm.date.getTime() - a.fm.date.getTime()

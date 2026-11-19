@@ -12,7 +12,7 @@ export default function ArcadeGameSearchContainer({gameData, pageNum, numPages}:
       {gameData.map((item) => <ArcadeGameSearchCard key={item.img_url} game={item}/>)}
     </div>
     {pageNum && numPages ?
-      <PageNavigator pageNum={pageNum} numPages={numPages}/>
+      <PageNavigator pageNum={pageNum} numPages={numPages} baseUrl={`/arcade`}/>
       :
       <></>
     }
