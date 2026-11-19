@@ -1,7 +1,9 @@
 import BlogPostCardContainer from "@/components/blog-post-card-container"
 import PageNavigator from "@/components/page-navigator"
+import TagList from "@/components/tag-container"
 import blogPostFetcher from "@/lib/blog/blog-post-fetcher"
 import { Metadata } from "next"
+import { notFound } from "next/navigation"
 
 
 const POSTS_PER_PAGE = 1
@@ -25,7 +27,9 @@ export function generateStaticParams() {
   //inside the actual page code, we check the last category to see if it's a number. If it is, then use it as a page number.
   //This does mean that category names cannot solely be integers, but that should be a easy rule to follow
   
-  return blogPostFetcher.getCategorySlugPlusPageCombinations(POSTS_PER_PAGE)
+  return blogPostFetcher.getCategorySlugPlusPageCombinations(POSTS_PER_PAGE).map(slugs => {
+    return {categories: slugs}
+  })
 }
 
 
@@ -51,16 +55,31 @@ export default async function CategorySearch({params}: {params: {categories: str
   //if last segment is an integer, remove the page number and only retrieve the categories from the path segment array
   const cats = isPathSegmentAInteger(lastPathSegment) ? params.categories.slice(0, params.categories.length-1) : params.categories
 
+  const cat = blogPostFetcher.slugListToCategory(cats)
 
-  
+  if(!cat) {
+    notFound()
+  }
+
+
   const {posts, total_pages} = blogPostFetcher.getPostListPaginated(cats, pageNum, POSTS_PER_PAGE)
 
 
   return (
     <main>
-      <h1>Blog</h1>
+      <h1>{cat.name}</h1>
+      {/*TODO: Use Breadcrumb list to move up multiple parent Categories */}
+      <TagList 
+        slugs={cat.children.map(c => {
+          return {
+            slug: c.slug,
+            name: c.name
+          }
+        })}
+        tagLinkBase={`/blog/${params.categories.join("/")}`}
+      />
       <BlogPostCardContainer posts={posts} css={{padding: '2em 0'}}/>
-      <PageNavigator pageNum={pageNum} numPages={total_pages}/>
+      <PageNavigator pageNum={pageNum} numPages={total_pages} baseUrl={`/blog/${cats.join("/")}`}/>
     </main>
   )
 }
