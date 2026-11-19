@@ -142,6 +142,7 @@ function categoryToSlugPath(cat: Category): SlugWrapper[] {
   return list
 }
 
+
 function categoryDirPath(cat: Category) {
   const wrappers = categoryToSlugPath(cat)
 
@@ -149,6 +150,8 @@ function categoryDirPath(cat: Category) {
 
   
 }
+
+
 
 
 function loadFrontMatterFromMeta(m: PostMetaSmall) {
@@ -207,6 +210,38 @@ class BlogPostFetcher {
 
   constructor(cache: BlogPostCache) {
     this.cache = cache
+  }
+
+  private _flattenCategoryHierarchy(cat: Category): Category[] {
+    //flattens tree of categories into single list
+    const rtn: Category[] = [cat]
+
+    for(const c of cat.children) {
+      rtn.push(...this._flattenCategoryHierarchy(c))
+    } 
+
+    return rtn
+  }
+
+  private _loadPostsFromCatgoriesPlusChildren(cat: Category): PostMetadata[] {
+    const dirpath = categoryDirPath(cat)
+    const posts: PostMetadata[] = []
+
+    //get current posts
+    for(const slug of cat.post_title_slugs) {
+      const fm = loadMarkdownFileFrontMatter(path.resolve(dirpath, slug.name))
+      posts.push({
+        category: cat,
+        fm: fm,
+        slug: slug.slug
+      })
+    }
+    //get children's posts
+    for(const c of cat.children) {
+      posts.push(...this._loadPostsFromCatgoriesPlusChildren(c))
+    }
+
+    return posts
   }
 
   public categoryToSlugList(cat: Category) {
@@ -316,23 +351,11 @@ class BlogPostFetcher {
       }
     }
   
-    //maybe we can "paginate" the files we load. So we may load 100 files at once, sort them, discard the frontmatter that
-    //does not fit on the page, then repeat until all files are read and the sorted list is achieved?
-  
-    const dirpath = categoryDirPath(leafCategory)
-  
-    const posts: PostMetadata[] = []
+    //TODO: Currently, we load all related metadata from posts into memory. If we get to a point where there are too many posts
+    //for this to be viable, we can use a separate method of retrieving and sorting posts and their metadata.
   
   
-    //TODO: for now, we will only do top-level posts, but we will need to expand to allow posts within ALL SUBCATEGORIES
-    for(const slug of leafCategory.post_title_slugs) {
-      const fm = loadMarkdownFileFrontMatter(path.resolve(dirpath, slug.name))
-      posts.push({
-        category: leafCategory,
-        fm: fm,
-        slug: slug.slug
-      })
-    }
+    const posts: PostMetadata[] = this._loadPostsFromCatgoriesPlusChildren(leafCategory)
   
     //sort from newest to oldest
     posts.sort((a, b) => {
@@ -399,77 +422,47 @@ class BlogPostFetcher {
   
   }
 
-  public async generateRSSFeeds(cat: Category | null) {
-    /*
-      If receiving a null category, generate the RSS feed that tracks EVERY POST.
-      Otherwise, only generate the RSS feed for posts within this specific category
-    */
 
-    //TODO: Generate only for the category passed into this function.
+  private async _generateRSSFeedsFromPosts(posts: PostMetadata[], title: string, desc: string, feedDirPath: string) {
+    const BASE_URL = process.env.BASE_URL!
 
-
-    /*
-      This function is run only ONCE.
-      It generates the RSS feed files for RSS2, JSON Feed, and Atom Feed based on the posts made
-      and writes them into the ./public/feed directory
-    */
-  
     const feed = new Feed({
-      title: "Ryan O'Connor's Personal Blog",
-      description: "A blog about programming and woodworking.",
-      link: process.env.BASE_URL!,
-      id: process.env.BASE_URL!,
+      title: title,
+      description: desc, 
+      link: `${BASE_URL}${feedDirPath}`,
+      id: `${BASE_URL}${feedDirPath}`,
       language: "en",
       copyright: "All Rights Reserved 2026, Ryan O'Connor",
-      favicon: `${process.env.BASE_URL!}/favicon.ico`,
+      favicon: `${BASE_URL}/favicon.ico`,
       author: {
         name: "Ryan O'Connor",
         email: "oconnor.ryan.m@proton.me",
-        link: process.env.BASE_URL!
+        link: BASE_URL
       },
       feedLinks: {
-        json: `${process.env.BASE_URL!}/feed/rss.json`,
-        rss2: `${process.env.BASE_URL!}/feed/rss.xml`,
-        atom: `${process.env.BASE_URL!}/feed/atom.xml`
+        json: `${BASE_URL}/feed${feedDirPath}rss.json`,
+        rss2: `${BASE_URL}${feedDirPath}rss.xml`,
+        atom: `${BASE_URL}${feedDirPath}atom.xml`
       }
     });
 
-
-
-    //get metadata from all posts, filter out null results (though null should never be returned unless I delete posts during a build)
-    
-    const allPosts = (() => {
-      //NOTE: I'm doing this instead of the following:
-      //   const allPosts: PostMetadata[] = this.getAllTitleSlugs().map(t => this.getPostMetadata(t)).filter(p => !!p)
-      //Because Typescript cannot figure out that my filter removes all NULL elements already.
-      //So I'll do it manually inside a immediately invoked function (to allow const) to get the compiler to shut up.
-      const a = this.getAllTitleSlugs().map(t => this.getPostMetadata(t))
-      const res: PostMetadata[] = []
-      for(const e of a) {
-        if(e) {
-          res.push(e)
-        }
-      }
-      return res
-    })()
-
-    
     //sort from newest to oldest
-    allPosts.sort((a, b) => {
+    posts.sort((a, b) => {
       return b.fm.date.getTime() - a.fm.date.getTime()
     })
 
-    for(const postData of allPosts) {
+    for(const postData of posts) {
       feed.addItem({
         title: postData.fm.title,
         id: `${postData.slug}`, //every slug must be unique, so use it as a ID
-        link: `${process.env.BASE_URL!}/blog/post/${postData.slug}`,
+        link: `${BASE_URL}/blog/post/${postData.slug}`,
       //   content: postData.content, MDX cannot be parsed to HTML statically, so content from it cannot be nicely formatted in RSS feed
+
+        //
         category: [{
           name: postData.category.name
         }],
-        //image URL is not correctly generated, so I'm ignoring it.
-        image: postData.fm.thumbnailSrc ? `${process.env.BASE_URL!}${postData.fm.thumbnailSrc}` : undefined,
+        image: postData.fm.thumbnailSrc ? `${BASE_URL}${postData.fm.thumbnailSrc}` : undefined,
         description: postData.fm.description,
         date: postData.fm.date
       });
@@ -478,13 +471,59 @@ class BlogPostFetcher {
     //Must create the feed folder manually, otherwise trying to write
     //the RSS files to a folder that does not exist will throw an
     //error in production
-    fs.mkdirSync(path.resolve("./public/feed"), {recursive: true});
+    fs.mkdirSync(path.resolve(`./public/feed${feedDirPath}`), {recursive: true});
   
-    fs.writeFileSync(path.resolve("./public/feed/rss.json"), feed.json1());
-    fs.writeFileSync(path.resolve("./public/feed/rss.xml"), feed.rss2());
-    fs.writeFileSync(path.resolve("./public/feed/atom.xml"), feed.atom1());
+    fs.writeFileSync(path.resolve(`./public/feed${feedDirPath}rss.json`), feed.json1());
+    fs.writeFileSync(path.resolve(`./public/feed${feedDirPath}rss.xml`), feed.rss2());
+    fs.writeFileSync(path.resolve(`./public/feed${feedDirPath}atom.xml`), feed.atom1());
+
   }
 
+
+  private async _generateRSSFeedsForCategory(cat: Category) {
+
+
+    
+
+    //if root Category (aka all posts), use /feed/{rss-atom feed}. Otherwise, use /feed/{categories}/{rss-atom feed}
+    const feedDirpath = `/${this.categoryToSlugList(cat).join("/")}/`
+    
+    const feedName = categoryToSlugPath(cat).map(s => s.name).join(" - ")
+
+    //get metadata from all posts, filter out null results (though null should never be returned unless I delete posts during a build)
+    const allPosts = this._loadPostsFromCatgoriesPlusChildren(cat)
+
+    await this._generateRSSFeedsFromPosts(allPosts, feedName, "TODO: Add Category-Specific Description", feedDirpath)
+  }
+
+  private async _generateRSSFeedsForRoot() { 
+    //if root Category (aka all posts), use /feed/{rss-atom feed}. Otherwise, use /feed/{categories}/{rss-atom feed}
+    const feedDirpath = `/`
+    
+    const feedName = "Ryan O'Connor's Personal Blog"
+
+    //get metadata from all posts and filter out null (null should never be returned unless I delete posts during a build, since
+    //title slugs are loaded directly from file system)
+    const allPosts = this.getAllTitleSlugs().map(s => this.getPostMetadata(s)!).filter(p => !!p)
+
+    await this._generateRSSFeedsFromPosts(allPosts, feedName, "Ryan's blog for woodworking, programming, video games, and more!", feedDirpath)
+  }
+
+
+  public async generateRSSFeedsForAll() {
+    /*
+      This function is run only ONCE.
+      It generates the RSS feed files for RSS2, JSON Feed, and Atom Feed based on the posts made
+      and writes them into the ./public/feed directory
+    */
+    const cats = this.cache.getCategories().map(c => this._flattenCategoryHierarchy(c)).flat()
+
+    for(const c of cats) {
+      await this._generateRSSFeedsForCategory(c)
+    }
+    await this._generateRSSFeedsForRoot()
+
+  }
 
 }
 

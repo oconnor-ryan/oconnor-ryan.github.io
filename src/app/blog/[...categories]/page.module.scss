@@ -1,0 +1,32 @@
+@use "wood-theme" as wood;
+
+
+.description {
+  color: wood.$basswood-light0;
+
+  width: 90%;
+  margin: 1em auto;
+  padding: 1em;
+
+  @include wood.straight-grain-1-walnut-light-bg(0deg);
+  border-radius: 10px;
+
+  font-size: 1.2em;
+  font-weight: bold;
+  line-height: 2em;
+
+  a {
+    text-decoration: underline;
+    color: wood.$basswood-light0;
+    
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  ul {
+    list-style-position: outside;
+    padding-left: 2em;
+  }
+
+}

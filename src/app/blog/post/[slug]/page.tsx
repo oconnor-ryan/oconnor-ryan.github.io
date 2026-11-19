@@ -30,7 +30,7 @@ export async function generateStaticParams() {
     Weird Bug?: When running 'next build', the RSS feeds will only be generated if 
     the generateStaticParams method does NOT return an empty list
   */
-  await blogPostFetcher.generateRSSFeeds(null); 
+  await blogPostFetcher.generateRSSFeedsForAll(); 
 
   return blogPostFetcher.getAllTitleSlugs().map(slug => ({slug: slug}));
 }

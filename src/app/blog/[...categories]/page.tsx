@@ -5,6 +5,8 @@ import blogPostFetcher from "@/lib/blog/blog-post-fetcher"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import styles from "./page.module.scss"
+
 
 const POSTS_PER_PAGE = 1
 
@@ -19,7 +21,7 @@ export function generateMetadata({params}: {params: {categories: string[]}}) : M
   };
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
   //We cannot add additional nested routes under a "catch-all" Dynamic Route (folders with [...etc] or [[...etc]]).
   //A hack we can perform for paginating these catch-all routes can be generating a "page number" category at the very end of 
   //each hierarchy of categories. Since our PageNavigator component works by simply appending a page number to the URL (or by removing
@@ -27,6 +29,7 @@ export function generateStaticParams() {
   //inside the actual page code, we check the last category to see if it's a number. If it is, then use it as a page number.
   //This does mean that category names cannot solely be integers, but that should be a easy rule to follow
   
+
   return blogPostFetcher.getCategorySlugPlusPageCombinations(POSTS_PER_PAGE).map(slugs => {
     return {categories: slugs}
   })
@@ -69,6 +72,18 @@ export default async function CategorySearch({params}: {params: {categories: str
     <main>
       <h1>{cat.name}</h1>
       {/*TODO: Use Breadcrumb list to move up multiple parent Categories */}
+      {/*TODO: Use SVGs that link to RSS/Atom feeds for this specific category */}
+
+      <div className={styles.description}>
+        <p>To receive updates about new posts...</p>
+        <ul>
+          <li><a href={`/feed/${cats.join("/")}/rss.xml`}>RSS</a></li>
+          <li><a href={`/feed/${cats.join("/")}/atom.xml`}>Atom</a></li>
+          <li><a href={`/feed/${cats.join("/")}/rss.json`}>JSON Feed</a></li>
+        </ul>
+      </div>
+      
+
       <TagList 
         slugs={cat.children.map(c => {
           return {
@@ -76,7 +91,7 @@ export default async function CategorySearch({params}: {params: {categories: str
             name: c.name
           }
         })}
-        tagLinkBase={`/blog/${params.categories.join("/")}`}
+        tagLinkBase={`/blog/${cats.join("/")}`}
       />
       <BlogPostCardContainer posts={posts} css={{padding: '2em 0'}}/>
       <PageNavigator pageNum={pageNum} numPages={total_pages} baseUrl={`/blog/${cats.join("/")}`}/>
