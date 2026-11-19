@@ -458,7 +458,8 @@ class BlogPostFetcher {
         link: `${BASE_URL}/blog/post/${postData.slug}`,
       //   content: postData.content, MDX cannot be parsed to HTML statically, so content from it cannot be nicely formatted in RSS feed
 
-        //
+        //TODO: Remember that many RSS feed readers support filtering by "category" within a single RSS feed. Which makes
+        //generating a separate RSS feed for each category almost pointless.
         category: [{
           name: postData.category.name
         }],
