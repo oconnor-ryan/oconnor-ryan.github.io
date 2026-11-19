@@ -208,6 +208,15 @@
       }
     }
 
+    table, th, td {
+      width: 100%;
+      border-width: 2px;
+      border-style: solid;
+      border-collapse: collapse;
+      padding: 0.2em;
+      @include wood.straight-grain-1-ebony-dark-bg(0deg);
+    }
+
   }
 
 }
