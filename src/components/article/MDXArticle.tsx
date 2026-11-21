@@ -23,7 +23,11 @@ export default function MDXArticle({mdxData, children} : PropsWithChildren<{mdxD
     <main className={styles.main}>
       {frame}
       <h1 className={styles.title}>{data.meta.title}</h1>
-      <p className={styles.description}>Posted: {data.meta.date.toLocaleDateString()} <br/><br/> {data.meta.description}</p>
+      <p className={styles.description}>
+        Published: {data.meta.published.toLocaleDateString()} <br/>
+        Updated: {data.meta.updated.toLocaleDateString()} <br/><br/> 
+        {data.meta.description}
+      </p>
       
 
       <hr/>

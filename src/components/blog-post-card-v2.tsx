@@ -10,7 +10,9 @@ export default function BlogPostCardV2({post}: {post: PostMetadata}) {
     <a className={styles.card} href={`/blog/post/${post.slug}`}>
       {thumbnail}
       <h4 className={styles.title}>{post.fm.title}</h4>
-      <p className={styles.date}>{post.fm.date.toLocaleDateString()}</p>
+      <p className={styles.date}>Published: {post.fm.published.toLocaleDateString()}</p>
+      <p className={styles.date}>Updated: {post.fm.updated.toLocaleDateString()}</p>
+
       <p className={styles.desc}>{post.fm.description}</p>
       <TagList 
         slugs={[{slug: post.category.slug, name: post.category.name}]} 

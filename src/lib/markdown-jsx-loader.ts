@@ -12,7 +12,8 @@ export interface MDXFrontMatter {
   description: string,
   thumbnailSrc: string,
   thumbnailCaption: string,
-  date: Date,
+  published: Date,
+  updated: Date,
   tags: string[],
   draft: boolean
 }
@@ -46,7 +47,9 @@ function parseFrontMatter(m: {[key: string]: any} ): MDXFrontMatter {
     description: m.description ?? "",
     thumbnailSrc: m.thumbnailSrc ?? "",
     thumbnailCaption: m.thumbnailCaption ?? "",
-    date: new Date(m.date),
+    published: new Date(m.published),
+    updated: new Date(m.updated),
+
     tags: m.tags ?? [],
 
     //draft is only true if it is set to 1 or true, false otherwise

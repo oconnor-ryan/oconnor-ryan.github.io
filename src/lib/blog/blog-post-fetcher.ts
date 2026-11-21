@@ -195,6 +195,7 @@ class BlogPostCache {
     return this.categories
   }
 
+
   public getTitleSlugsToMetadataMap(): Readonly<TitleToPostMetaMap> {
     if(Object.keys(this.titleSlugToMetadata).length == 0) {
       this.titleSlugToMetadata = generateTitleToCategoryMapper(this)
@@ -359,7 +360,7 @@ class BlogPostFetcher {
   
     //sort from newest to oldest
     posts.sort((a, b) => {
-      return b.fm.date.getTime() - a.fm.date.getTime()
+      return b.fm.updated.getTime() - a.fm.updated.getTime()
     })
   
     const start = posts_per_page * (page - 1); 
@@ -389,7 +390,7 @@ class BlogPostFetcher {
 
     //sort from newest to oldest
     posts.sort((a, b) => {
-      return b.fm.date.getTime() - a.fm.date.getTime()
+      return b.fm.updated.getTime() - a.fm.updated.getTime()
     })
 
 
@@ -448,7 +449,7 @@ class BlogPostFetcher {
 
     //sort from newest to oldest
     posts.sort((a, b) => {
-      return b.fm.date.getTime() - a.fm.date.getTime()
+      return b.fm.updated.getTime() - a.fm.updated.getTime()
     })
 
     for(const postData of posts) {
@@ -458,14 +459,15 @@ class BlogPostFetcher {
         link: `${BASE_URL}/blog/post/${postData.slug}`,
       //   content: postData.content, MDX cannot be parsed to HTML statically, so content from it cannot be nicely formatted in RSS feed
 
-        //TODO: Remember that many RSS feed readers support filtering by "category" within a single RSS feed. Which makes
-        //generating a separate RSS feed for each category almost pointless.
+        //TODO: Add not just the current category name, but also all parent category names as well.
         category: [{
           name: postData.category.name
         }],
         image: postData.fm.thumbnailSrc ? `${BASE_URL}${postData.fm.thumbnailSrc}` : undefined,
         description: postData.fm.description,
-        date: postData.fm.date
+        published: postData.fm.published,
+        date: postData.fm.updated,
+        
       });
     }
   
@@ -486,7 +488,7 @@ class BlogPostFetcher {
 
     
 
-    //if root Category (aka all posts), use /feed/{rss-atom feed}. Otherwise, use /feed/{categories}/{rss-atom feed}
+    //Use /feed/{categories}/{rss-atom feed}/ format
     const feedDirpath = `/${this.categoryToSlugList(cat).join("/")}/`
     
     const feedName = categoryToSlugPath(cat).map(s => s.name).join(" - ")
