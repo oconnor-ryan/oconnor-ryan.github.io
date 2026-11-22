@@ -29,4 +29,16 @@
     padding-left: 2em;
   }
 
+  .icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    mask-size: cover; //expand SVG to fill entire div
+    background: wood.$basswood-light0; //color of SVG
+  }
+
+  .iconRSS {
+    mask-image: url("/assets/images/svg/rss-feed-symbol-svgrepo-com.svg");
+  }
+
 }

@@ -2,22 +2,46 @@ import BlogPostCardContainer from "@/components/blog-post-card-container"
 import PageNavigator from "@/components/page-navigator"
 import TagList from "@/components/tag-container"
 import blogPostFetcher from "@/lib/blog/blog-post-fetcher"
-import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import styles from "./page.module.scss"
-
+import type { Metadata } from "next"
+import assert from 'assert'
 
 const POSTS_PER_PAGE = 1
 
 
 export function generateMetadata({params}: {params: {categories: string[]}}) : Metadata {
+  //note that because [...categories] dynamic route syntax only matches if at least 1 path segment is provided,
+  //we can safely assert that the length of the categories array is greater than 0
+  assert(params.categories.length > 0)
+
+
   const lastPathSegment = params.categories[params.categories.length-1]
   //if last segment is an integer, remove the page number and only retrieve the categories from the path segment array
   const cats = isPathSegmentAInteger(lastPathSegment) ? params.categories.slice(0, params.categories.length-1) : params.categories
 
+  const categoryBreadcrumbName = cats.join(" - ")
+  const categoryPath = cats.join("/")
+
+
+  //Append the current category-specific RSS feeds alongside the root RSS feeds
   return {
-    title: `Blog - ${cats.join("/")}`,
+    title: `Blog - ${categoryBreadcrumbName}`,
+    alternates: {
+      types: {
+      'application/rss+xml': [
+        { url: `/feed/${categoryPath}/rss.xml`, title: `Ryan's ${categoryBreadcrumbName} Blog` }
+      ],
+      'application/atom+xml': [
+        { url: `/feed/${categoryPath}/atom.xml`, title: `Ryan's ${categoryBreadcrumbName} Blog` },
+      ],
+      'application/feed+json': [
+        { url: `/feed/${categoryPath}/rss.json`, title: `Ryan's ${categoryBreadcrumbName} Blog` },
+      ],
+    }
+    
+  },
   };
 }
 
@@ -73,15 +97,10 @@ export default async function CategorySearch({params}: {params: {categories: str
       <h1>{cat.name}</h1>
       {/*TODO: Use Breadcrumb list to move up multiple parent Categories */}
       {/*TODO: Use SVGs that link to RSS/Atom feeds for this specific category */}
+      {/*TODO: Add description of category */}
 
-      <div className={styles.description}>
-        <p>To receive updates about new posts...</p>
-        <ul>
-          <li><a href={`/feed/${cats.join("/")}/rss.xml`}>RSS</a></li>
-          <li><a href={`/feed/${cats.join("/")}/atom.xml`}>Atom</a></li>
-          <li><a href={`/feed/${cats.join("/")}/rss.json`}>JSON Feed</a></li>
-        </ul>
-      </div>
+
+      
       
 
       <TagList 
@@ -95,6 +114,15 @@ export default async function CategorySearch({params}: {params: {categories: str
       />
       <BlogPostCardContainer posts={posts} css={{padding: '2em 0'}}/>
       <PageNavigator pageNum={pageNum} numPages={total_pages} baseUrl={`/blog/${cats.join("/")}`}/>
+
+      <div className={styles.description}>
+        <p><span className={`${styles.icon} ${styles.iconRSS}`}></span> To receive updates about new posts...</p>
+        <ul>
+          <li><a href={`/feed/${cats.join("/")}/rss.xml`}>RSS</a></li>
+          <li><a href={`/feed/${cats.join("/")}/atom.xml`}>Atom</a></li>
+          <li><a href={`/feed/${cats.join("/")}/rss.json`}>JSON Feed</a></li>
+        </ul>
+      </div>
     </main>
   )
 }
