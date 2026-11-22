@@ -7,6 +7,7 @@ import { notFound } from "next/navigation"
 import styles from "./page.module.scss"
 import type { Metadata } from "next"
 import assert from 'assert'
+import Breadcrumb from "@/components/breadcrumb"
 
 const POSTS_PER_PAGE = 1
 
@@ -94,6 +95,7 @@ export default async function CategorySearch({params}: {params: {categories: str
 
   return (
     <main>
+      <Breadcrumb baseURL="/blog" slugWrappers={blogPostFetcher.categoryToSlugWrapperList(cat)} maxCrumbs={5}/>
       <h1>{cat.name}</h1>
       {/*TODO: Use Breadcrumb list to move up multiple parent Categories */}
       {/*TODO: Use SVGs that link to RSS/Atom feeds for this specific category */}

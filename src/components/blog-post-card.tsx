@@ -2,7 +2,7 @@ import styles from "./blog-post-card.module.scss";
 import { PostMetadata } from '@/lib/blog/types'
 import TagList from "./tag-container";
 
-export default function BlogPostCardV2({post}: {post: PostMetadata}) {
+export default function BlogPostCard({post}: {post: PostMetadata}) {
 
   const thumbnail = <img className={styles.thumbnail} src={post.fm.thumbnailSrc} alt={post.fm.thumbnailCaption}></img>
 

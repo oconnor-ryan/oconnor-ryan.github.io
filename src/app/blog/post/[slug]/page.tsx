@@ -4,6 +4,7 @@ import MDXArticle from '@/components/article/MDXArticle';
 import { MDXFileData } from '@/lib/markdown-jsx-loader';
 import blogPostFetcher from '@/lib/blog/blog-post-fetcher';
 import OutlineButton from '@/components/outline-button';
+import Breadcrumb from '@/components/breadcrumb';
 
 
 
@@ -64,11 +65,8 @@ export default async function Post({params} : {params: {slug: string}}) {
   //This would allow me to update the related articles to point to the next and previous parts of the post.
   return <>
     <div style={{marginTop: '2em'}}></div>
-    <OutlineButton
-      str={`Back to ${post.meta.category.name}`}
-      interactable={true}
-      href={`/blog/${blogPostFetcher.categoryToSlugList(post.meta.category).join("/")}`}
-    />
+    <Breadcrumb baseURL="/blog" slugWrappers={blogPostFetcher.categoryToSlugWrapperList(post.meta.category)} maxCrumbs={5}/>
+    
     <MDXArticle mdxData={mdxData}>
       {/*<h2>Thanks For Reading My Post! Here's Some Other Posts You May Like:</h2>*/}
       {/*relatedPostJSX*/}

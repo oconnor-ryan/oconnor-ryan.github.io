@@ -249,6 +249,10 @@ class BlogPostFetcher {
     return categoryToSlugPath(cat).map(w => w.slug)
   }
 
+  public categoryToSlugWrapperList(cat: Category): SlugWrapper[] {
+    return categoryToSlugPath(cat).map(w => {return {slug: w.slug, name: w.name}})
+  }
+
   public slugListToCategory(slugs: string[]) {
     return _slugListToCategory(this.cache.getCategories(), slugs)
   }

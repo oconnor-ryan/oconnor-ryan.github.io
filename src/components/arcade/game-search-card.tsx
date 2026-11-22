@@ -3,7 +3,7 @@ import TagList from "@/components/tag-container";
 import { ArcadeGame } from "@/lib/arcade/types";
 
 export default function ArcadeGameSearchCard({game}: {game: ArcadeGame}) {
-  //TODO: This is basically a copy of BlogPostCardV2, except it takes in a ArcadeGame instead of PostMetadata. Consider converting this into a more generic, reusable component
+  //TODO: This is basically a copy of BlogPostCard, except it takes in a ArcadeGame instead of PostMetadata. Consider converting this into a more generic, reusable component
   const thumbnail = <img className={styles.thumbnail} src={game.img_url} alt={game.caption}></img>
 
   return (
