@@ -97,9 +97,10 @@ export default async function CategorySearch({params}: {params: {categories: str
     <main>
       <Breadcrumb baseURL="/blog" slugWrappers={blogPostFetcher.categoryToSlugWrapperList(cat)} maxCrumbs={5}/>
       <h1>{cat.name}</h1>
-      {/*TODO: Use Breadcrumb list to move up multiple parent Categories */}
-      {/*TODO: Use SVGs that link to RSS/Atom feeds for this specific category */}
-      {/*TODO: Add description of category */}
+      <div className={styles.description}>
+        <p>{cat.description}</p>
+      </div>
+
 
 
       

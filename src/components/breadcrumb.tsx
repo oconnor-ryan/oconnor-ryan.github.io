@@ -6,10 +6,10 @@ function slugListToPath(slugs: string[], endAtExc: number) {
   return slugs.slice(0, endAtExc).join("/")
 }
 
-function crumbAndSpacer(crumb: string, crumbURL: string) {
+function CrumbAndSpacer({crumb, crumbURL}: {crumb: string, crumbURL: string}) {
   return <>
-    <span key={`${crumbURL}-space`} className={styles.crumbspacer}>/</span>
-    <a key={crumbURL} href={crumbURL} className={styles.crumb}>{crumb}</a>
+    <span className={styles.crumbspacer}>/</span>
+    <a  href={crumbURL} className={styles.crumb}>{crumb}</a>
   </>
 }
 
@@ -28,13 +28,13 @@ export default function Breadcrumb({baseURL, slugWrappers, maxCrumbs = 5}: {base
 
 
   return <span className={styles.breadcrumb}>
-    <a href={baseURL} className={styles.crumb}>Blog</a>
+    <a key="home" href={baseURL} className={styles.crumb}>Blog</a>
 
-    {tooManySlugs ? crumbAndSpacer("...", baseURL) : <></>}
+    {tooManySlugs ? <CrumbAndSpacer crumb="..." crumbURL={baseURL}/> : <></>}
 
     {lastNCrumbs.map((c, i) => {
       const path = slugListToPath(slugList, i + endSlugIndex)
-      return crumbAndSpacer(c.name, `${baseURL}/${path}`)
+      return <CrumbAndSpacer key={`${baseURL}/${path}`} crumb={c.name} crumbURL={`${baseURL}/${path}`}/>
     })}
   </span>
 }

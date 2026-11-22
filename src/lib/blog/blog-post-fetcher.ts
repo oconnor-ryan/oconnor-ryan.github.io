@@ -24,12 +24,40 @@ interface PostMetadataPaginatedResult {
   total_pages: number
 }
 
+interface CategoryMetadata {
+  name: string,
+  slug: string,
+  description: string
+}
 
 
 function findCategories(): Category[] {
   //rather than placing categories in the front-matter, we will instead take advantage of the folder hierarchy under /src/posts to
   //construct categories.
 
+
+
+  function _getCategoryMetadata(filePathBase: string): CategoryMetadata | null {
+    const filepath = path.resolve(filePathBase, "index.json")
+    if(!fs.existsSync(filepath)) {
+      return null
+    }
+    try {
+      const content = fs.readFileSync(filepath, {encoding: 'utf-8'})
+      const parsed = JSON.parse(content)
+
+      return {
+        name: parsed.name,
+        slug: parsed.slug,
+        description: parsed.description
+      }
+    } catch(e) {
+      //we don't really care what the exception is, if the file cannot be parsed, then return null
+      return null
+    }
+  }
+
+  //TODO: Refactor this so that it does not take 2 separate steps to fully define a Category
   function _findCategories(filePath: string, parent: Category | null): Category[] {
 
     function slugifyMDXFilename(filename: string) {
@@ -43,8 +71,10 @@ function findCategories(): Category[] {
     //Node 16 does not support recursive option for fs.readdir, so we'll do it manually
     const dirEntries = fs.readdirSync(filePath, { withFileTypes: true})
 
-
+    //get child categories
     const dirs = dirEntries.filter((f) => f.isDirectory()).map(f => f.name)
+
+    
 
     //the file name (without the extension) is used as the slug within the URL.
     const posts_file_names = dirEntries.filter((f) => f.isFile() && f.name.toLowerCase().endsWith(".mdx")).map(f => f.name)
@@ -55,7 +85,17 @@ function findCategories(): Category[] {
     if(parent) {
       parent.total_posts = post_slugs.length
       parent.post_title_slugs = post_slugs
+
+      //get metadata file for current category. If it exists, overwrite the initial values set for the category
+      const metadata = _getCategoryMetadata(filePath)
+      if(metadata) {
+        parent.name = metadata.name
+        parent.description = metadata.description
+        parent.slug = metadata.slug
+      }
     }
+
+    
       
     const rtn: Category[] = []
 
@@ -70,6 +110,8 @@ function findCategories(): Category[] {
         name: d, 
         slug: slugify(d), 
         parent: parent, 
+        description: "",
+        dirpath: path.resolve(filePath, d),
 
         //we don't know these values yet
         children: [], 
@@ -143,19 +185,12 @@ function categoryToSlugPath(cat: Category): SlugWrapper[] {
 }
 
 
-function categoryDirPath(cat: Category) {
-  const wrappers = categoryToSlugPath(cat)
-
-  return path.resolve(POSTS_DIR, ...wrappers.map(w => w.name))
-
-  
-}
 
 
 
 
 function loadFrontMatterFromMeta(m: PostMetaSmall) {
-  const dirpath = categoryDirPath(m.cat)
+  const dirpath = m.cat.dirpath
   return loadMarkdownFileFrontMatter(path.resolve(dirpath, m.filename))
 }
 
@@ -225,7 +260,7 @@ class BlogPostFetcher {
   }
 
   private _loadPostsFromCatgoriesPlusChildren(cat: Category): PostMetadata[] {
-    const dirpath = categoryDirPath(cat)
+    const dirpath = cat.dirpath
     const posts: PostMetadata[] = []
 
     //get current posts
@@ -500,7 +535,7 @@ class BlogPostFetcher {
     //get metadata from all posts, filter out null results (though null should never be returned unless I delete posts during a build)
     const allPosts = this._loadPostsFromCatgoriesPlusChildren(cat)
 
-    await this._generateRSSFeedsFromPosts(allPosts, feedName, "TODO: Add Category-Specific Description", feedDirpath)
+    await this._generateRSSFeedsFromPosts(allPosts, feedName, cat.description, feedDirpath)
   }
 
   private async _generateRSSFeedsForRoot() { 
