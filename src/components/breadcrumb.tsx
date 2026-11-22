@@ -8,8 +8,8 @@ function slugListToPath(slugs: string[], endAtExc: number) {
 
 function crumbAndSpacer(crumb: string, crumbURL: string) {
   return <>
-    <span className={styles.crumbspacer}>/</span>
-    <a href={crumbURL} className={styles.crumb}>{crumb}</a>
+    <span key={`${crumbURL}-space`} className={styles.crumbspacer}>/</span>
+    <a key={crumbURL} href={crumbURL} className={styles.crumb}>{crumb}</a>
   </>
 }
 
