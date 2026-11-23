@@ -31,6 +31,33 @@ interface CategoryMetadata {
 }
 
 
+class DuplicatePostError extends Error {
+  constructor(duplicatedSlug: string) {
+    super("Duplicate slug '" + duplicatedSlug + "' found in posts!")
+    this.name = "DuplicatePostError"
+  }
+}
+
+class DuplicateCategoryError extends Error {
+  constructor(duplicatedCategorySlug: string) {
+    super("Duplicate slug '" + duplicatedCategorySlug + "' found in sibling categories!")
+    this.name = "DuplicateCategoryError"
+  }
+}
+
+function checkDuplicateCategorySlug(siblings: Category[]) {
+  //verify that all child categories have unique slugs.
+  //remember that strings are primitives in Javascript, meaning that comparisons between them are never use their reference,
+  //only their value
+  const set = new Set<string>()
+  for(const c of siblings) {
+    if(set.has(c.slug)) {
+      throw new DuplicateCategoryError(c.slug)
+    }
+    set.add(c.slug)
+  }
+}
+
 function findCategories(): Category[] {
   //rather than placing categories in the front-matter, we will instead take advantage of the folder hierarchy under /src/posts to
   //construct categories.
@@ -115,6 +142,10 @@ function findCategories(): Category[] {
       //make sure to add up posts from all child Categories
       cat.total_posts += child.total_posts
     }
+
+    //verify that all child categories have unique slugs.
+    checkDuplicateCategorySlug(cat.children)
+
     
     return cat;
   }
@@ -131,6 +162,10 @@ function findCategories(): Category[] {
     for(const d of dirs) {
       rootCats.push(_findCategory(path.resolve(POSTS_DIR, d), null))
     }
+
+    //verify that all sibling categories have unique slugs.
+    //need to check top-level categories explicitly since it is not handled by _findCategory
+    checkDuplicateCategorySlug(rootCats)
 
     return rootCats
 
@@ -150,6 +185,12 @@ function generateTitleToCategoryMapper(cache: BlogPostCache): TitleToPostMetaMap
   function _mapTitleToCategory(cats: Readonly<Category[]>, map: TitleToPostMetaMap) {
     for(const cat of cats) {
       for(const title of cat.post_title_slugs) {
+
+        //throw error for duplicate slugs
+        if(map[title.slug]) {
+          throw new DuplicatePostError(title.slug)
+        }
+        
         map[title.slug] = {cat: cat, filename: title.name}
       }
       _mapTitleToCategory(cat.children, map)
