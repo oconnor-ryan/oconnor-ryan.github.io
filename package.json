@@ -11,6 +11,7 @@
     "dev": "next dev",
     "build": "next build && node after-build-script.js",
     "start": "next start",
+    "typecheck": "tsc",
     "serve": "serve out",
     "lint": "next lint"
   },

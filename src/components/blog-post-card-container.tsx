@@ -6,8 +6,8 @@ import { PostMetadata } from '@/lib/blog/types'
 import BlogPostCard from "./blog-post-card";
 
 
-export default function BlogPostCardContainer({posts, css} : {posts: PostMetadata[], css?: CSSProperties}) {
+export default function BlogPostCardContainer({posts, css} : {posts: Readonly<PostMetadata[]>, css?: CSSProperties}) {
   return <div style={css} className={styles.cardContainer}>
-    {posts.map(post => <BlogPostCard key={post.slug} post={post} />)}
+    {posts.map(post => <BlogPostCard key={post.fm.slug} post={post} />)}
   </div>;
 }

@@ -1,5 +1,4 @@
 import { MDXFrontMatter } from "@/lib/markdown-jsx-loader"
-import { SlugWrapper } from "@/lib/utils"
 
 
 
@@ -11,13 +10,12 @@ export interface Category {
   parent: Category | null
   children: Category[]
   total_posts: number // total number of posts within this Category, INCLUDING posts within all subcategories 
-  post_title_slugs: SlugWrapper[] 
+  posts: PostMetadata[] 
 }
 
 export interface PostMetadata {
   fm: MDXFrontMatter,
   category: Category
-  slug: string
 }
 
 export interface Post {

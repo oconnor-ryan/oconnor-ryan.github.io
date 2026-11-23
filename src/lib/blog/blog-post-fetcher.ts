@@ -9,13 +9,10 @@ import { slugify, SlugWrapper } from "@/lib/utils"
 const POSTS_DIR = "./src/posts"
 
 
-interface PostMetaSmall {
-  filename: string,
-  cat: Category
-}
+
 
 interface TitleToPostMetaMap {
-  [slugs: string]: PostMetaSmall
+  [slugs: string]: PostMetadata
 }
 
 
@@ -102,8 +99,8 @@ function findCategories(): Category[] {
   
     //the file name (without the extension) is used as the slug within the URL.
     const posts_file_names = dirEntries.filter((f) => f.isFile() && f.name.toLowerCase().endsWith(".mdx")).map(f => f.name)
-    const post_slugs: SlugWrapper[] = posts_file_names.map(f => _slugifyMDXFilename(f))
 
+    
 
     //attempt to load category metadata index.json file
     const metadata = _getCategoryMetadata(filePath)
@@ -114,8 +111,7 @@ function findCategories(): Category[] {
     const slug = metadata ? metadata.slug : slugify(name)
     const dirpath = filePath
 
-    const total_posts_in_immediate_category = post_slugs.length
-    const post_title_slugs = post_slugs 
+    const total_posts_in_immediate_category = posts_file_names.length
 
     let cat: Category = {
       name: name, 
@@ -123,13 +119,25 @@ function findCategories(): Category[] {
       parent: parent, 
       description: desc,
       dirpath: dirpath,
-      post_title_slugs: post_title_slugs,
 
-      //we don't fully know these values, since we have not searched for this category's children yet
+      //we don't fully know these values, since we have not searched for this category's children yet.
+      posts: [],
       children: [], 
       total_posts: total_posts_in_immediate_category //we only know the number of posts whose parent is this specific category.
     }
 
+    cat.posts = posts_file_names.map(f => {
+      const filepath = path.resolve(filePath, f)
+
+      const fm = loadMarkdownFileFrontMatter(filepath)
+
+      const postMeta: PostMetadata = {
+        fm: fm,
+        category: cat,
+      }
+      return postMeta
+
+    })
 
     //search for child categories
     const dirs = dirEntries.filter((f) => f.isDirectory()).map(f => f.name)
@@ -184,14 +192,14 @@ function generateTitleToCategoryMapper(cache: BlogPostCache): TitleToPostMetaMap
 
   function _mapTitleToCategory(cats: Readonly<Category[]>, map: TitleToPostMetaMap) {
     for(const cat of cats) {
-      for(const title of cat.post_title_slugs) {
+      for(const p of cat.posts) {
 
         //throw error for duplicate slugs
-        if(map[title.slug]) {
-          throw new DuplicatePostError(title.slug)
+        if(map[p.fm.slug]) {
+          throw new DuplicatePostError(p.fm.slug)
         }
         
-        map[title.slug] = {cat: cat, filename: title.name}
+        map[p.fm.slug] = p //copy reference to map
       }
       _mapTitleToCategory(cat.children, map)
     }
@@ -235,11 +243,6 @@ function categoryToSlugPath(cat: Category): SlugWrapper[] {
 
 
 
-
-function loadFrontMatterFromMeta(m: PostMetaSmall) {
-  const dirpath = m.cat.dirpath
-  return loadMarkdownFileFrontMatter(path.resolve(dirpath, m.filename))
-}
 
 
 class BlogPostCache {
@@ -307,18 +310,9 @@ class BlogPostFetcher {
   }
 
   private _loadPostsFromCatgoriesPlusChildren(cat: Category): PostMetadata[] {
-    const dirpath = cat.dirpath
-    const posts: PostMetadata[] = []
-
     //get current posts
-    for(const slug of cat.post_title_slugs) {
-      const fm = loadMarkdownFileFrontMatter(path.resolve(dirpath, slug.name))
-      posts.push({
-        category: cat,
-        fm: fm,
-        slug: slug.slug
-      })
-    }
+    const posts: PostMetadata[] = [...cat.posts]
+
     //get children's posts
     for(const c of cat.children) {
       posts.push(...this._loadPostsFromCatgoriesPlusChildren(c))
@@ -345,16 +339,7 @@ class BlogPostFetcher {
       return null
     }
 
-    const dirpath = meta.cat.dirpath
-    const filepath = path.resolve(dirpath, meta.filename)
-  
-    const data = loadMarkdownFileFrontMatter(filepath)
-
-    return {
-      fm: data,
-      category: meta.cat,
-      slug: title_slug
-    }
+    return meta
   }
 
   public getCategories(category_slugs: string[]): Readonly<Category[]> {
@@ -458,7 +443,7 @@ class BlogPostFetcher {
     }
   }
 
-  public getMostRecentPostsList(num_posts: number): PostMetadata[] {
+  public getMostRecentPostsList(num_posts: number): Readonly<PostMetadata[]> {
     const titleSlugs = this.getAllTitleSlugs()
     const posts: PostMetadata[] = []
     for(const t of titleSlugs) {
@@ -466,12 +451,8 @@ class BlogPostFetcher {
       if(!meta) {
         continue;
       }
-      const fm = loadFrontMatterFromMeta(meta)
-      posts.push({
-        fm: fm,
-        slug: t,
-        category: meta.cat
-      })
+      //no need to copy since we are not modifying any values
+      posts.push(meta)
     }
 
     //sort from newest to oldest
@@ -493,18 +474,15 @@ class BlogPostFetcher {
       return null;
     }
   
-    const dirpath = meta.cat.dirpath
-    const filepath = path.resolve(dirpath, meta.filename)
   
-    const data = await loadMarkdownFileFull(filepath)
+    const data = await loadMarkdownFileFull(meta.fm._filepath)
   
     return {
       jsx: data.jsx,
       meta: {
-        fm: data.meta,
-        category: meta.cat,
-        slug: title_slug
-      },
+        fm: meta.fm,
+        category: meta.category
+      }
     }
   
   }
@@ -544,8 +522,8 @@ class BlogPostFetcher {
 
       feed.addItem({
         title: postData.fm.title,
-        id: `${postData.slug}`, //every slug must be unique, so use it as a ID
-        link: `${BASE_URL}/blog/post/${postData.slug}`,
+        id: `${postData.fm.slug}`, //every slug must be unique, so use it as a ID
+        link: `${BASE_URL}/blog/post/${postData.fm.slug}`,
 
         // MDX cannot be parsed to HTML statically, so content from it cannot be nicely formatted in RSS feed.
         // Also, our RSS feed is meant to be more of a "notification" for the user, allowing users to view new posts

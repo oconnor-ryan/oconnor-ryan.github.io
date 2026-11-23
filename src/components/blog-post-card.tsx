@@ -7,7 +7,7 @@ export default function BlogPostCard({post}: {post: PostMetadata}) {
   const thumbnail = <img className={styles.thumbnail} src={post.fm.thumbnailSrc} alt={post.fm.thumbnailCaption}></img>
 
   return (
-    <a className={styles.card} href={`/blog/post/${post.slug}`}>
+    <a className={styles.card} href={`/blog/post/${post.fm.slug}`}>
       {thumbnail}
       <h4 className={styles.title}>{post.fm.title}</h4>
       <p className={styles.date}>Published: {post.fm.published.toLocaleDateString()}</p>
