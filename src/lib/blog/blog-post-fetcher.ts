@@ -64,7 +64,6 @@ function findCategories(): Category[] {
     }
   }
 
-  //TODO: Refactor this so that it does not take 2 separate steps to fully define a Category
   function _findCategory(filePath: string, parent: Readonly<Category | null>): Category {
 
     const categoryFolderName = path.basename(filePath)
