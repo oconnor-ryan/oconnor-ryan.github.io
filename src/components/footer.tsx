@@ -40,7 +40,6 @@ export default function Footer() {
           <ul className={styles.links}>
             <li><a href="/" className={styles.title}>About</a></li>
             <li><a href="/blog" className={styles.title}>Blog</a></li>
-            <li><a href="/arcade" className={styles.title}>Arcade</a></li>
 
             
             <li><a href="/feed/rss.xml" className={styles.title}>RSS Feed</a></li>
