@@ -35,6 +35,13 @@ function findCategories(): Category[] {
   //rather than placing categories in the front-matter, we will instead take advantage of the folder hierarchy under /src/posts to
   //construct categories.
 
+  function _slugifyMDXFilename(filename: string) {
+    const nameNoExt = filename.slice(0, filename.lastIndexOf(".mdx"))
+    return {
+      slug: slugify(nameNoExt),
+      name: filename
+    }
+  }
 
 
   function _getCategoryMetadata(filePathBase: string): CategoryMetadata | null {
@@ -58,81 +65,81 @@ function findCategories(): Category[] {
   }
 
   //TODO: Refactor this so that it does not take 2 separate steps to fully define a Category
-  function _findCategories(filePath: string, parent: Category | null): Category[] {
+  function _findCategory(filePath: string, parent: Readonly<Category | null>): Category {
 
-    function slugifyMDXFilename(filename: string) {
-      const nameNoExt = filename.slice(0, filename.lastIndexOf(".mdx"))
-      return {
-        slug: slugify(nameNoExt),
-        name: filename
-      }
-    }
+    const categoryFolderName = path.basename(filePath)
 
+    
     //Node 16 does not support recursive option for fs.readdir, so we'll do it manually
     const dirEntries = fs.readdirSync(filePath, { withFileTypes: true})
 
-    //get child categories
-    const dirs = dirEntries.filter((f) => f.isDirectory()).map(f => f.name)
-
-    
-
+  
     //the file name (without the extension) is used as the slug within the URL.
     const posts_file_names = dirEntries.filter((f) => f.isFile() && f.name.toLowerCase().endsWith(".mdx")).map(f => f.name)
-    const post_slugs: SlugWrapper[] = posts_file_names.map(f => slugifyMDXFilename(f))
+    const post_slugs: SlugWrapper[] = posts_file_names.map(f => _slugifyMDXFilename(f))
 
-    //now that we know this parent's total number of posts and their titles, update 
-    //the parent now with those values
-    if(parent) {
-      parent.total_posts = post_slugs.length
-      parent.post_title_slugs = post_slugs
 
-      //get metadata file for current category. If it exists, overwrite the initial values set for the category
-      const metadata = _getCategoryMetadata(filePath)
-      if(metadata) {
-        parent.name = metadata.name
-        parent.description = metadata.description
-        parent.slug = metadata.slug
-      }
+    //attempt to load category metadata index.json file
+    const metadata = _getCategoryMetadata(filePath)
+
+    //if no metadata JSON exists, use the folder name instead
+    const name = metadata ? metadata.name : categoryFolderName
+    const desc = metadata ? metadata.description : ""
+    const slug = metadata ? metadata.slug : slugify(name)
+    const dirpath = filePath
+
+    const total_posts_in_immediate_category = post_slugs.length
+    const post_title_slugs = post_slugs 
+
+    let cat: Category = {
+      name: name, 
+      slug: slug, 
+      parent: parent, 
+      description: desc,
+      dirpath: dirpath,
+      post_title_slugs: post_title_slugs,
+
+      //we don't fully know these values, since we have not searched for this category's children yet
+      children: [], 
+      total_posts: total_posts_in_immediate_category //we only know the number of posts whose parent is this specific category.
     }
 
-    
-      
-    const rtn: Category[] = []
 
-    //base case triggers if no categories are returned from readdirSync
-    if(dirs.length == 0) {
-      return rtn
-    }
+    //search for child categories
+    const dirs = dirEntries.filter((f) => f.isDirectory()).map(f => f.name)
 
 
     for(const d of dirs) {
-      let cat: Category = {
-        name: d, 
-        slug: slugify(d), 
-        parent: parent, 
-        description: "",
-        dirpath: path.resolve(filePath, d),
-
-        //we don't know these values yet
-        children: [], 
-        post_title_slugs: [],
-        total_posts: 0
-      }
-      cat.children = _findCategories(path.resolve(filePath, d), cat)
+      const child = _findCategory(path.resolve(filePath, d), cat)
+      cat.children.push(child)
 
       //make sure to add up posts from all child Categories
-      for(const c of cat.children) {
-        cat.total_posts += c.total_posts
-      }
-      rtn.push(cat)
+      cat.total_posts += child.total_posts
+    }
+    
+    return cat;
+  }
+
+  //because we don't count POSTS_DIR as its own Category (there is no concept of a single ROOT Category), we
+  //need a separate function that searches the root directory for categories.
+  function _findCategoriesRoot() : Category[] {
+    const dirEntries = fs.readdirSync(POSTS_DIR, { withFileTypes: true})
+
+    const dirs = dirEntries.filter((f) => f.isDirectory()).map(f => f.name)
+
+    const rootCats: Category[] = []
+
+    for(const d of dirs) {
+      rootCats.push(_findCategory(path.resolve(POSTS_DIR, d), null))
     }
 
-    return rtn;
+    return rootCats
+
   }
 
 
-  //recursively search the POSTS_DIR for every category/subcategory, which will return the following type:
-  const rtn = _findCategories(POSTS_DIR, null)
+  //recursively search the POSTS_DIR for every category/subcategory
+  const rtn = _findCategoriesRoot()
 
   return rtn
 }
@@ -298,7 +305,7 @@ class BlogPostFetcher {
       return null
     }
 
-    const dirpath = path.resolve(POSTS_DIR, ...(categoryToSlugPath(meta.cat).map(c => c.name)))
+    const dirpath = meta.cat.dirpath
     const filepath = path.resolve(dirpath, meta.filename)
   
     const data = loadMarkdownFileFrontMatter(filepath)
@@ -446,7 +453,7 @@ class BlogPostFetcher {
       return null;
     }
   
-    const dirpath = path.resolve(POSTS_DIR, ...(categoryToSlugPath(meta.cat).map(c => c.name)))
+    const dirpath = meta.cat.dirpath
     const filepath = path.resolve(dirpath, meta.filename)
   
     const data = await loadMarkdownFileFull(filepath)
@@ -492,15 +499,21 @@ class BlogPostFetcher {
     })
 
     for(const postData of posts) {
+      const cat = postData.category
+      const catPath = categoryToSlugPath(cat).map(c => c.name).join(" - ")
+
       feed.addItem({
         title: postData.fm.title,
         id: `${postData.slug}`, //every slug must be unique, so use it as a ID
         link: `${BASE_URL}/blog/post/${postData.slug}`,
-      //   content: postData.content, MDX cannot be parsed to HTML statically, so content from it cannot be nicely formatted in RSS feed
 
-        //TODO: Add not just the current category name, but also all parent category names as well.
+        // MDX cannot be parsed to HTML statically, so content from it cannot be nicely formatted in RSS feed.
+        // Also, our RSS feed is meant to be more of a "notification" for the user, allowing users to view new posts
+        // and click the link to view it if they are interested in it.
+      //   content: postData.content,
+
         category: [{
-          name: postData.category.name
+          name: catPath
         }],
         image: postData.fm.thumbnailSrc ? `${BASE_URL}${postData.fm.thumbnailSrc}` : undefined,
         description: postData.fm.description,
