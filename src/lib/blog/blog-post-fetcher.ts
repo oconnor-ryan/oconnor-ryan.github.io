@@ -4,7 +4,7 @@ import path from 'path'
 import { loadMarkdownFileFrontMatter, loadMarkdownFileFull } from "../markdown-jsx-loader"
 import { Feed } from "feed"
 import { slugify, SlugWrapper } from "@/lib/utils"
-
+import CONFIG from "@/lib/config"
 
 const POSTS_DIR = "./posts"
 
@@ -55,17 +55,10 @@ function checkDuplicateCategorySlug(siblings: Category[]) {
   }
 }
 
-function findCategories(): Category[] {
+function findCategories(include_drafts: boolean): Category[] {
   //rather than placing categories in the front-matter, we will instead take advantage of the folder hierarchy under /src/posts to
   //construct categories.
 
-  function _slugifyMDXFilename(filename: string) {
-    const nameNoExt = filename.slice(0, filename.lastIndexOf(".mdx"))
-    return {
-      slug: slugify(nameNoExt),
-      name: filename
-    }
-  }
 
 
   function _getCategoryMetadata(filePathBase: string): CategoryMetadata | null {
@@ -111,7 +104,7 @@ function findCategories(): Category[] {
     const slug = metadata ? metadata.slug : slugify(name)
     const dirpath = filePath
 
-    const total_posts_in_immediate_category = posts_file_names.length
+
 
     let cat: Category = {
       name: name, 
@@ -123,7 +116,7 @@ function findCategories(): Category[] {
       //we don't fully know these values, since we have not searched for this category's children yet.
       posts: [],
       children: [], 
-      total_posts: total_posts_in_immediate_category //we only know the number of posts whose parent is this specific category.
+      total_posts: 0
     }
 
     cat.posts = posts_file_names.map(f => {
@@ -136,8 +129,12 @@ function findCategories(): Category[] {
         category: cat,
       }
       return postMeta
+      //if we are not including drafts, filter out those drafts
+    }).filter(p => include_drafts || !p.fm.draft )
 
-    })
+    //update total_posts value using list of direct child posts. Note that 
+    //the final value of total_posts has not been calculated since we need to count the posts from subcategories.
+    cat.total_posts = cat.posts.length
 
     //search for child categories
     const dirs = dirEntries.filter((f) => f.isDirectory()).map(f => f.name)
@@ -275,7 +272,7 @@ class BlogPostCache {
 
   public getCategories(): Readonly<Category[]> {
     if(this.categories.length == 0) {
-      this.categories = findCategories()
+      this.categories = findCategories(CONFIG.env !== 'production')
     }
     return this.categories
   }
@@ -409,7 +406,7 @@ class BlogPostFetcher {
   }
 
 
-  public getPostListPaginated(category_slugs: string[], page: number, posts_per_page: number, include_drafts: boolean = false): PostMetadataPaginatedResult {
+  public getPostListPaginated(category_slugs: string[], page: number, posts_per_page: number): PostMetadataPaginatedResult {
     //NextJS Dynamic Routes will give us an array of strings representing the URL path.
     //Example: The /c/[...categories] Dynamic route allows URLS like /c/a, /c/a/b, etc.
     //So /c/a gets converted into ["a"] and /c/a/b gets converted to ["a", "b"]
@@ -489,7 +486,7 @@ class BlogPostFetcher {
 
 
   private async _generateRSSFeedsFromPosts(posts: PostMetadata[], title: string, desc: string, feedDirPath: string) {
-    const BASE_URL = process.env.BASE_URL!
+    const BASE_URL = CONFIG.baseURL
 
     const feed = new Feed({
       title: title,
