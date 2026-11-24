@@ -42,6 +42,33 @@ class DuplicateCategoryError extends Error {
   }
 }
 
+
+function sortPosts(posts: PostMetadata[]) {
+  posts.sort((a,b) => {
+    const ta = a.fm.updated.getTime()
+    const tb = b.fm.updated.getTime()
+
+    //sort from newest to oldest
+    if(ta !== tb) {
+      return tb - ta
+    }
+
+    //otherwise, sort in alphabetical order of slugs
+
+    //https://www.freecodecamp.org/news/how-to-sort-alphabetically-in-javascript/
+    if(a.fm.slug < b.fm.slug) {
+      return -1
+    }
+
+    if(a.fm.slug > b.fm.slug) {
+      return 1
+    }
+
+    return 0
+
+
+  })
+}
 function checkDuplicateCategorySlug(siblings: Category[]) {
   //verify that all child categories have unique slugs.
   //remember that strings are primitives in Javascript, meaning that comparisons between them are never use their reference,
@@ -426,9 +453,7 @@ class BlogPostFetcher {
     const posts: PostMetadata[] = this._loadPostsFromCatgoriesPlusChildren(leafCategory)
   
     //sort from newest to oldest
-    posts.sort((a, b) => {
-      return b.fm.updated.getTime() - a.fm.updated.getTime()
-    })
+    sortPosts(posts)
   
     const start = posts_per_page * (page - 1); 
     const end = start + posts_per_page;
@@ -453,9 +478,7 @@ class BlogPostFetcher {
     }
 
     //sort from newest to oldest
-    posts.sort((a, b) => {
-      return b.fm.updated.getTime() - a.fm.updated.getTime()
-    })
+    sortPosts(posts)
 
 
 
@@ -509,9 +532,7 @@ class BlogPostFetcher {
     });
 
     //sort from newest to oldest
-    posts.sort((a, b) => {
-      return b.fm.updated.getTime() - a.fm.updated.getTime()
-    })
+    sortPosts(posts)
 
     for(const postData of posts) {
       const cat = postData.category

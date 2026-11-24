@@ -47,14 +47,23 @@ async function parseMarkdown(markdown: string) : Promise<JSX.Element> {
 
 
 function parseFrontMatter(m: {[key: string]: any} ): MDXFrontMatter {
+
+  const published = new Date()
+  const updated = new Date()
+
+  //set the timestamp so that the date string is guaranteed to be parsed in the UTC timezone, rather than another timezone
+  published.setTime(Date.parse(m.published))
+  updated.setTime(Date.parse(m.updated))
+
+
   return {
     title: m.title ?? "",
     description: m.description ?? "",
     slug: m.slug ? m.slug : slugify(m.title ?? ""),
     thumbnailSrc: m.thumbnailSrc ?? "",
     thumbnailCaption: m.thumbnailCaption ?? "",
-    published: new Date(m.published),
-    updated: new Date(m.updated),
+    published: published,
+    updated: updated,
 
 
     tags: m.tags ?? [],

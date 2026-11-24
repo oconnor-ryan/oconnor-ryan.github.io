@@ -1,6 +1,7 @@
 import styles from "./blog-post-card.module.scss";
 import { PostMetadata } from '@/lib/blog/types'
 import TagList from "./tag-container";
+import { formatDateAsYYYYMMDD } from "@/lib/utils";
 
 export default function BlogPostCard({post}: {post: PostMetadata}) {
 
@@ -10,8 +11,8 @@ export default function BlogPostCard({post}: {post: PostMetadata}) {
     <a className={styles.card} href={`/blog/post/${post.fm.slug}`}>
       {thumbnail}
       <h4 className={styles.title}>{post.fm.title}</h4>
-      <p className={styles.date}>Published: {post.fm.published.toLocaleDateString()}</p>
-      <p className={styles.date}>Updated: {post.fm.updated.toLocaleDateString()}</p>
+      <p className={styles.date}>Published: {formatDateAsYYYYMMDD(post.fm.published)}</p>
+      <p className={styles.date}>Updated: {formatDateAsYYYYMMDD(post.fm.updated)}</p>
 
       <p className={styles.desc}>{post.fm.description}</p>
       <TagList 
