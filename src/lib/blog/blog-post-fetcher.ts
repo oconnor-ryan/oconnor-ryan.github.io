@@ -6,7 +6,7 @@ import { Feed } from "feed"
 import { slugify, SlugWrapper } from "@/lib/utils"
 
 
-const POSTS_DIR = "./src/posts"
+const POSTS_DIR = "./posts"
 
 
 

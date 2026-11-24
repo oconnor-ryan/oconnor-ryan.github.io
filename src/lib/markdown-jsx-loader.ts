@@ -30,7 +30,7 @@ export interface MDXFileData {
 
 
 //relative to root of project
-const BASE_DIR = "./src";
+const BASE_DIR = "./";
 
 async function parseMarkdown(markdown: string) : Promise<JSX.Element> {
   const {content} = await compileMDX({

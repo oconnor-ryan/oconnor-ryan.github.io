@@ -9,11 +9,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node after-build-script.js",
-    "start": "next start",
+    "build": "next build && node scripts/after-build-script.js",
     "typecheck": "tsc",
-    "serve": "serve out",
-    "lint": "next lint"
+    "serve": "node scripts/serve.mjs"
   },
   "dependencies": {
     "feed": "^4.2.2",
@@ -28,7 +26,7 @@
     "@types/react": "18.2.7",
     "@types/react-dom": "18.2.4",
     "sass": "^1.62.1",
-    "serve": "^14.2.8",
+    "serve-handler": "^6.1.8",
     "typescript": "5.0.4"
   }
 }
