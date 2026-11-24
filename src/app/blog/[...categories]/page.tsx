@@ -9,7 +9,7 @@ import type { Metadata } from "next"
 import assert from 'assert'
 import Breadcrumb from "@/components/breadcrumb"
 
-const POSTS_PER_PAGE = 1
+const POSTS_PER_PAGE = 10
 
 
 export function generateMetadata({params}: {params: {categories: string[]}}) : Metadata {
@@ -90,8 +90,9 @@ export default async function CategorySearch({params}: {params: {categories: str
   }
 
 
-  const {posts, total_pages} = blogPostFetcher.getPostListPaginated(cats, pageNum, POSTS_PER_PAGE)
+  const {posts, total_posts} = blogPostFetcher.getPostListPaginated(cats, pageNum, POSTS_PER_PAGE)
 
+  const totalPages = Math.ceil(total_posts / POSTS_PER_PAGE)
 
   return (
     <main>
@@ -116,7 +117,7 @@ export default async function CategorySearch({params}: {params: {categories: str
         tagLinkBase={`/blog/${cats.join("/")}`}
       />
       <BlogPostCardContainer posts={posts} css={{padding: '2em 0'}}/>
-      <PageNavigator pageNum={pageNum} numPages={total_pages} baseUrl={`/blog/${cats.join("/")}`}/>
+      <PageNavigator pageNum={pageNum} numPages={totalPages} baseUrl={`/blog/${cats.join("/")}`}/>
 
       <div className={styles.description}>
         <p><span className={`${styles.icon} ${styles.iconRSS}`}></span> To receive updates about new posts...</p>

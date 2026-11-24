@@ -18,7 +18,7 @@ interface TitleToPostMetaMap {
 
 interface PostMetadataPaginatedResult {
   posts: PostMetadata[]
-  total_pages: number
+  total_posts: number
 }
 
 interface CategoryMetadata {
@@ -391,9 +391,8 @@ class BlogPostFetcher {
       finalList.push(catPath.slug_list)
   
       //check number of pages. If there's more than one, we need to create URLs for Page 2, Page 3, and so on
-      const numPages = Math.trunc(catPath.total_posts / posts_per_page) + 1;
-      
-      for(let page = 2; page < numPages; page++) {
+      const numPages = Math.ceil(catPath.total_posts / posts_per_page);
+      for(let page = 2; page <= numPages; page++) {
         finalList.push([...catPath.slug_list, String(page)])
       }
     }
@@ -416,7 +415,7 @@ class BlogPostFetcher {
     if(!leafCategory) {
       return {
         posts: [],
-        total_pages: 0
+        total_posts: 0
       }
     }
   
@@ -434,9 +433,10 @@ class BlogPostFetcher {
     const start = posts_per_page * (page - 1); 
     const end = start + posts_per_page;
   
+   // console.log(posts.slice(start, end).length)
     return {
       posts: posts.slice(start, end),
-      total_pages: leafCategory.total_posts
+      total_posts: leafCategory.total_posts
     }
   }
 

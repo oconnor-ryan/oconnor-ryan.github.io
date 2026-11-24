@@ -4,7 +4,6 @@ export default function PageNavigator({pageNum, numPages, baseUrl}: {pageNum: nu
   const prevPageNum = pageNum - 1;
   const nextPageNum = pageNum + 1;
 
-
   /*
     The reason why we pass the baseUrl rather than relying on only relative URLs (i.e. those using ./ or ../)
     is due to a issue that only appears during NextJS "export" builds.
