@@ -48,11 +48,7 @@ export default function RootLayout({
         <Footer />
         {/* Added JS script for ALL pages that removes the no-js class from the body*/}
         <Script id="root-script"
-          dangerouslySetInnerHTML={{
-            __html: `
-            document.body.classList.remove("no-js"); //remove no-js class
-            `
-          }}
+          src="/js/remove-no-js.js"
         />
 
       </body>
