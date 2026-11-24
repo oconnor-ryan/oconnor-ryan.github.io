@@ -1,4 +1,4 @@
-import styles from '@/styles/article.module.scss';
+import styles from './article.module.scss';
 import Frame from '@/components/frame';
 import {MDXFileData} from '@/lib/markdown-jsx-loader'
 import { PropsWithChildren } from 'react';
@@ -22,7 +22,6 @@ export default function MDXArticle({mdxData, children} : PropsWithChildren<{mdxD
   return (
     <main className={styles.main}>
       {frame}
-      <h1 className={styles.title}>{data.meta.title}</h1>
       <p className={styles.description}>
         Published: {data.meta.published.toLocaleDateString()} <br/>
         Updated: {data.meta.updated.toLocaleDateString()} <br/><br/> 
