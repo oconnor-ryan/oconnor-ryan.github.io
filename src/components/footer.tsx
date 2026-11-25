@@ -1,5 +1,3 @@
-"use client"
-
 import BackToTopButton from "./back-to-top-button";
 import styles from "./footer.module.scss";
 

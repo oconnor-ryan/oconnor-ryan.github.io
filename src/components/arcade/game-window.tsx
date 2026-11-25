@@ -2,8 +2,11 @@
 
 import OutlineButton from "@/components/outline-button"
 import style from "./game-window.module.scss"
+import { useRef } from "react"
 
 export default function ArcadeGameWindow({gameUrl, width, height}: {gameUrl: string, width: number, height: number}) {
+
+  const windowRef = useRef<HTMLIFrameElement | null>(null)
   /*
   Since we use JSX and Godot only supports exporting to HTML, use a iframe that can be fullscreened 
   so that we can use the generated HTML + assets without embedding into JSX using dangerouslySetInnerHTML 
@@ -11,7 +14,6 @@ export default function ArcadeGameWindow({gameUrl, width, height}: {gameUrl: str
   */
   return <div className={style.gameWindow}>
     <iframe
-      id="game_window"
       title="I am the Airforce"
       width={width}
       height={height}
@@ -19,6 +21,7 @@ export default function ArcadeGameWindow({gameUrl, width, height}: {gameUrl: str
       allow="fullscreen *"   //modern way
       allowFullScreen={true} //legacy way
       loading="lazy"
+      ref={windowRef}
     ></iframe>
     
 
@@ -26,8 +29,7 @@ export default function ArcadeGameWindow({gameUrl, width, height}: {gameUrl: str
       str="Fullscreen" 
       interactable={true} 
       onClick={() => {
-        const d = document.getElementById("game_window")!
-        d.requestFullscreen()
+        windowRef.current?.requestFullscreen()
       }}
     />
 
