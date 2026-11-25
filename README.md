@@ -192,16 +192,4 @@ Because I'm using NextJS, I'm taking advantage of its ability to render React co
 By doing this, it ensures that my website retains all of its important functionalities, like navigation and displaying data, even without Javascript enabled on the browser.
 
 
-### Use of JSX `dangerouslySetHTML` property
-Because this project builds the website statically, using the (`dangerouslySetHTML`)[https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html] property is fine as long as I make sure the HTML that is injected comes from a trusted source, such as:
-
-- Local MDX files, *written by me*
-- Inline Javascript, *written by me*
-- Inline HTML, *written by me*
-- Variables from SCSS files, *written by me*
-
-I emphasize "*written by me*" because I should never inject HTML from any untrusted third-party resource at build time.
-
-In the future, however, I do want to reduce my usage of this property down to 0, if possible.
-
 

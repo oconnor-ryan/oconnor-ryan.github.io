@@ -1,6 +1,5 @@
 "use client"
 
-import Script from "next/script";
 import styles from "./modal-image.module.scss";
 import { CSSProperties, MouseEvent, ReactNode, useState } from "react";
 
