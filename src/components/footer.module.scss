@@ -1,8 +1,6 @@
 @use "wood-theme" as wood;
 @use "global-variables" as globals;
 
-$backToTopButtonSize: 60px;
-
 .footer {
   display: block;
 
@@ -12,39 +10,7 @@ $backToTopButtonSize: 60px;
 
   color: wood.$basswood-light0;
 
-  .backToTop {
-    display: block;
-    margin: auto;
-    margin-bottom: 0.5em;
-
-    cursor: pointer;
-
-
-    //make sure line-height and height are the same
-    //so that the text is aligned vertically.
-    //also make sure that width and height are
-    //equal to that the border-radius: 50% property
-    //makes the buttton look like a circle.
-    width: $backToTopButtonSize;
-    height: $backToTopButtonSize;
-    line-height: $backToTopButtonSize;
-    font-size: calc($backToTopButtonSize - 10px);
-    border-radius: 50%;
-
-    @include wood.straight-grain-1-basswood-light-bg();
-    color: wood.$ebony-dark0;
-
-    text-align: center;
-    font-weight: bold;
-    text-decoration: none;
-
-    user-select: none;
-  }
-
-  .backToTop.js {
-    display: none;
-  }
-
+  
 
   .contentWrapper {
     display: flex;

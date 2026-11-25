@@ -1,11 +1,12 @@
-import Script from "next/script";
-import styles from "./footer-styles.module.scss";
+"use client"
+
+import BackToTopButton from "./back-to-top-button";
+import styles from "./footer.module.scss";
 
 export default function Footer() {
   return (
     <footer className={styles.footer}>
-      <a className={`${styles.backToTop} ${styles.noJS}`} href="./#main-page-wrapper">&#8593;</a>
-      <button className={`${styles.backToTop} ${styles.js}`}>&#8593;</button>
+      <BackToTopButton/>
 
       <div className={styles.contentWrapper}>
         <div id="contact-info" className={styles.contactInfo}>
@@ -59,27 +60,7 @@ export default function Footer() {
       </div>
 
       <div className={styles.copyright}>&copy; Ryan O'Connor 2026</div>
-      
-      <Script 
-        id="smooth-scroll"
-        dangerouslySetInnerHTML={{
-          __html:`
-            const backToTop = document.getElementsByClassName("${styles.backToTop} ${styles.js}")[0];
-            const backToTopNoJS = document.getElementsByClassName("${styles.backToTop} ${styles.noJS}")[0];
-
-            backToTopNoJS.style.display = 'none'; //remove the noJS version of the backToTop button here
-            backToTop.style.display = 'block'; //make the JS version of the backToTop button visible
-
-            //use smooth scrolling to move to top of window when pressing the button
-            backToTop.addEventListener('click', (ev) => {
-              window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-              });
-            });
-          `
-        }}
-      />
+    
     </footer>
   )
 }

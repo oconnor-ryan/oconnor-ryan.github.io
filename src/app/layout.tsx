@@ -7,6 +7,7 @@ import '@/styles/globals.scss';
 
 import Script from 'next/script';
 import { Inter } from 'next/font/google';
+import { MAIN_PAGE_WRAPPER_ID } from './constants';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -41,7 +42,7 @@ export default function RootLayout({
         a class name. This prevented SASS modules from overwriting specific elements, like h1 and h2, within components.
         Using a class name fixes that issue so that the CSS that appears first (the SASS module) is prioritized over
         the global CSS file */}
-        <div className={"main-page-wrapper"}>
+        <div className={"main-page-wrapper"}  id={MAIN_PAGE_WRAPPER_ID}>
           {children}
         </div>
         
