@@ -6,12 +6,12 @@ description: >-
 
 tags: 
   - Announcement
-published: 2026-11-25
-updated: 2026-11-25
+published: 2026-11-26
+updated: 2026-11-26
 
 draft: false
 thumbnailSrc: /assets/images/me.jpg
-thumbnailCaption: Hello World! I'm Ryan!
+thumbnailCaption: Hello World, Take 2!
 ---
 
 # Hello World! (2.0)
@@ -23,8 +23,8 @@ serves as a place for me to keep my portfolio, resume, and work experience relat
 place for my blog, where I will log my woodworking projects, life updates, hobbies, and other topics that are not necessarily
 career-related.
 
-You know, it's kind of funny how my last post here was talking about how I added RSS feeds so that people can subscribe to new updates 
-from my blog, only for me to immediately abandon this site for 3 whole years. At least now, 
+You know, it's kind of funny how my last post was about my new RSS feeds for people who want to see updates from my blog.
+Only for me to immediately abandon this site for 3 whole years. At least now, 
 those feeds have finally been put into use, and will hopefully continue to be used for the forseeable future!
 
 With my reintroduction out of the way, it's time to go over what actually changed as well as how I will use this 
@@ -104,20 +104,20 @@ my woodworking stuff, they should not be forced to see content from any other to
 There is one other reason to use categories over tags that the majority of people won't care about: how would people search by tag without Javascript
 on their browser? Because I designed this site in a way that allows it to remain fully accessible without client-side Javascript, I need to 
 statically generate all web pages at build time, including the pages created from paginated seach results. With categories, I can generate a page for
-every Category using the URL format `/blog/{category1}/{subcategory1}/...`, allowing for fine-grained searching of blog posts without needing client-side Javascript. 
+every category and subcategory using the URL format `/blog/{category1}/{subcategory1}/...`, allowing for fine-grained searching of blog posts without client-side Javascript. 
 With tags, because tags are merely attributes given to a blog post and are not part of a hierarchy, I can only statically generate pages for them using the format 
 `/blog/{tag}`. Notice that with this tag format, I cannot statically generate search results that combine more than 1 tag. This means that 
-if users want to search using more than 1 tag, they would be forced to use Javascript (or I would be forced to make this website dynamic rather than static).
+if users want to search using more than 1 tag, they would be forced to use Javascript (or I would be forced to add server-side rendering rather than keeping the site static).
 
 In addition, using categories can help with SEO, as search engines don't tend to load Javascript from websites; they merely analyze the HTML 
 of the web pages they are crawling in search for additional links, keywords, and more. By statically generating the hierarchy of categories as
-web pages, web crawlers can more easily index my site.
+web pages, web crawlers can more easily index my site. 
 
 
 In the future, I may consider performing a "hybrid" approach, as [Codemzy describes in his article](https://www.codemzy.com/blog/blog-categories-vs-tags).
 This approach would essentially allow me to assign more than 1 category to a blog post, making it act somewhat like a tag. So if 
 I add the categories "duck" and "penguin" to a blog post, I will see that post in the search results under both the "duck" category
-and "penguin" category. For now, since I have so few posts here, I will leave this as is for now.
+and "penguin" category. For now, since I have so few posts here, I will continue to only allow posts to be part of 1 category.
 
 
 
@@ -258,6 +258,23 @@ so I've decided to make a goal of posting at least once a month. The majority of
 hobbies, though I will try and see if there are any "more professional" posts I can make regarding my software engineering career. 
 
 
+### Upcoming Posts 
+For starters, I want to use my "Woodworking" category as a archive for all of my woodworking projects, including ones from the past.
+So I will likely start by making "compilations" showcasing all of the things I've made over the years. I will start with posting all of my 
+oldest projects first, then make my way up to the newer projects.  If I have a lot to say about 
+a particular project, I will make it into its own article. Otherwise, if I don't have much to say or have very few photos relating to the
+project, I'll include it alongside other projects created within the same time period. 
+
+Some of these projects go as far back as 2017, so many 
+details regarding the creation of these projects has been lost over time. I will likely include more details for projects if they
+are newer, so you can look forward to seeing my process of making some of these projects.
+
+Note that some of my artwork is fully original, while others were made using patterns found online or in woodworking magazines. If
+the project was created from a pattern not made by me, I will try and provide a source for the pattern if I can remember it.
+
+
 ## Conclusion
-It was nice to look back at the old code for this website, but now that it has been revamped, I'm excited to actually begin making posts on
+It was nice to look back at the old code for this website, and now that it has been revamped, I'm excited to actually begin making posts on
 here once more. I hope you will stick around and see what I have to say!
+
+
