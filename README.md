@@ -191,5 +191,11 @@ Because I'm using NextJS, I'm taking advantage of its ability to render React co
 
 By doing this, it ensures that my website retains all of its important functionalities, like navigation and displaying data, even without Javascript enabled on the browser.
 
+Obviously, the vast majority of people use browsers with Javascript enabled. In fact, a organization called WebAIM conducted
+[this web survey from 2014](https://webaim.org/projects/screenreadersurvey5/#javascript) that shows that 97.6% of people use browsers
+with Javascript enabled. However, due to all of the privacy issues that Javascript opens up, many privacy-conscious users either 
+keep Javascript fully disabled or use tools like (Noscript)[https://noscript.net/] to limit what Javascript can run on their browser. 
+
+I personally believe that the core content of my website should be accessible to everyone, regardless of if they use Javascript or not. That is why core features like my blog posts and "search by category" feature all work even if Javascript is disabled. A feature should only be disabled for non-Javascript users if that feature TRUELY REQUIRES Javascript. For example, the browser games that I post will obviously not be playable without Javascript, and it should be up to the user to decide whether they want to enable Javascript to play the game or not.
 
 
