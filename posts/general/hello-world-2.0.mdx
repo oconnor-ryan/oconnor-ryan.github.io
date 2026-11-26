@@ -107,7 +107,7 @@ statically generate all web pages at build time, including the pages created fro
 every Category using the URL format `/blog/{category1}/{subcategory1}/...`, allowing for fine-grained searching of blog posts without needing client-side Javascript. 
 With tags, because tags are merely attributes given to a blog post and are not part of a hierarchy, I can only statically generate pages for them using the format 
 `/blog/{tag}`. Notice that with this tag format, I cannot statically generate search results that combine more than 1 tag. This means that 
-if users want to search using more than 1 tag, they would be forced to use Javascript (or I would be forced to make this website dynamic rather than static). Organizing
+if users want to search using more than 1 tag, they would be forced to use Javascript (or I would be forced to make this website dynamic rather than static).
 
 In addition, using categories can help with SEO, as search engines don't tend to load Javascript from websites; they merely analyze the HTML 
 of the web pages they are crawling in search for additional links, keywords, and more. By statically generating the hierarchy of categories as
@@ -162,7 +162,7 @@ code of the website itself, including:
 
 
 Looking back at this code, I'm suprised of all the weird workarounds I performed to get certain features working. One of the "less" 
-agregious instances of bad code I found included this bit of code found in the footer:
+egregious instances of bad code I found included this bit of code found in the footer:
 
 ```tsx
 <footer className={styles.footer}>
