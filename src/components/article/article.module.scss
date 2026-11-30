@@ -276,7 +276,6 @@
       width: auto;
       height: auto;
 
-      @include wood.straight-grain-1-pine-dark-border-bg(30px);
 
 
       border-radius: 10px;
@@ -301,6 +300,8 @@
         font-weight: bold;
       }
       img {
+        @include wood.straight-grain-1-pine-dark-border-bg(30px);
+
         margin-bottom: 1em;
       }
     }

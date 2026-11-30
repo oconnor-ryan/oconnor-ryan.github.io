@@ -7,9 +7,9 @@ description: >-
 
 published: 2026-11-23
 updated: 2026-11-23
-draft: true
-thumbnailSrc: /assets/images/woodprojects/chessboard-top.jpg
-thumbbnailCaption: Top View
+draft: false
+thumbnailSrc: /assets/images/blog/first-scroll-saw.jpg
+thumbnailCaption: My first tool
 ---
 
 # Project Compilation 2017
@@ -34,7 +34,7 @@ Each project that I finished on a specific year will have the following informat
 
 ## The Very Beginning
 <figure>
-  <img src="/assets/images/woodprojects/dolphin-necklace.jpg"></img>
+  <img src="/assets/images/woodprojects/2017/dolphin-necklace.jpg"></img>
   <figcaption>A dolphin necklace that I and my Dad made for Mom on her birthday</figcaption>
 </figure>
 
