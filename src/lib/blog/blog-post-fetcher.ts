@@ -118,7 +118,9 @@ function findCategories(include_drafts: boolean): Category[] {
 
   
     //the file name (without the extension) is used as the slug within the URL.
-    const posts_file_names = dirEntries.filter((f) => f.isFile() && f.name.toLowerCase().endsWith(".mdx")).map(f => f.name)
+    const posts_file_names = dirEntries.filter((f) => {
+      return f.isFile() && (f.name.toLowerCase().endsWith(".mdx") || f.name.toLowerCase().endsWith(".md"))
+    }).map(f => f.name)
 
     
 

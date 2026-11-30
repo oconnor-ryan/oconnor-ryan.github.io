@@ -270,9 +270,14 @@
       display: block;
       margin: auto;
 
-      width: 85%;
+      //https://stackoverflow.com/a/17183996
       max-width: 600px;
+      max-height: 600px; //this does cause image to stretch. Consider another way to display images that are "tall and skinny"
+      width: auto;
       height: auto;
+
+      @include wood.straight-grain-1-pine-dark-border-bg(30px);
+
 
       border-radius: 10px;
     }
@@ -294,6 +299,9 @@
 
         color: wood.$walnut-dark0;
         font-weight: bold;
+      }
+      img {
+        margin-bottom: 1em;
       }
     }
 
