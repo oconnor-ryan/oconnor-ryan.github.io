@@ -1,7 +1,6 @@
-import { getAllTags, getAllPostData } from "@/lib/blog-post-handler";
-
-import BlogCardContainer from "@/components/blog-card-container";
+import blogPostFetcher from "@/lib/blog/blog-post-fetcher";
 import TagList from "@/components/tag-container";
+import BlogPostCardContainer from "@/components/blog-post-card-container";
 
 
 export default function Blog() {
@@ -14,11 +13,19 @@ export default function Blog() {
         as well as document some of the many programming-related issues I 
         have faced. I may also occasionally post articles related to woodworking.
       </h2>
-      <h2>You can search for an article using these tags:</h2>
-      <TagList tags={getAllTags()}/>
+      <h2>You can search for an article using these categories:</h2>
+      <TagList 
+        slugs={blogPostFetcher.getCategories([]).map(c => {
+          return {
+            slug: c.slug,
+            name: c.name
+          }
+        })}
+        tagLinkBase="/blog"
+      />
 
       <h2>My most recent blog posts...</h2>
-      <BlogCardContainer posts={getAllPostData().slice(0, 4)}/>
+      <BlogPostCardContainer posts={blogPostFetcher.getMostRecentPostsList(4)}/>
     </div>
   );
 }

@@ -1,6 +1,7 @@
-import Script from "next/script";
+"use client"
+
 import styles from "./modal-image.module.scss";
-import { CSSProperties, ReactNode } from "react";
+import { CSSProperties, MouseEvent, ReactNode, useState } from "react";
 
 /*
   The ModalImage component will display a popup of the image specified by the imgSrc parameter
@@ -18,55 +19,40 @@ export default function ModalImage ({imgSrc, caption, className, style, children
   children: ReactNode 
 }) {
 
+  //if no Javascript is enabled, then 'open' remains permanently false, which hides the modal as intended.
+  const [open, setOpen] = useState<boolean>(false)
+
+  const onClickModal = (e: MouseEvent) => {
+    e.stopPropagation()
+    document.body.classList.add("no-scroll"); //dont let the webpage scroll behind the modal
+    setOpen(true)
+  }
+
+  const onClickClose = (e: MouseEvent) => {
+    //prevents issue where when close button is clicked, the 
+    //event gets propagated to any parent elements, including the frame.
+    //This means that if you press the X button, the modal's 'visible' class is
+    //removed, then the frame's event listener is called immediately after this,
+    //inserting the 'visible' class back into the modal's classList
+
+    e.stopPropagation()
+    document.body.classList.remove("no-scroll"); //dont let the webpage scroll behind the modal 
+    setOpen(false)
+  }
+
+  const modalClassNames = open ? `${styles.modal} ${styles.visible} ${className ? className : ""}` : `${styles.modal} ${className ? className : ""}`
+
+
+
   //allow style to be modified and allow classNames to be appended to the root div's className
-  return <div style={style} className={`${styles.modal} ${className ? className : ""}`}>
+  return <div onClick={onClickModal} style={style} className={modalClassNames}>
     <div className={styles.popup}>
-      <span className={styles.close}>&times;</span>
+      <span onClick={onClickClose} className={styles.close}>&times;</span>
       <img className={styles.image} src={imgSrc}></img>
       {/* If there is no caption, add some invisible padding to bottom of image */}
       {caption != "" ? <div className={styles.caption}>{caption}</div> : <div style={{padding: "2em"}}></div>}
     </div>
     
     <div className={styles.wrappedContent}>{children}</div>
-
-    <Script id="modal_handler" dangerouslySetInnerHTML={{
-      __html: `
-
-        /*
-          Because this script is only injected once no matter how many ModalImage components there are,
-          EVERY ModalImage component must be retrieved and given event listeners.
-        */
-        const modals = document.getElementsByClassName("${styles.modal}");
-
-        for(let modal of modals) {
-          const closeButton = modal.getElementsByClassName("${styles.close}")[0];
-
-          modal.addEventListener('click', (ev) => {
-            ev.stopPropagation(); 
-
-            if(!modal.classList.contains("${styles.visible}")) {
-              modal.classList.add("${styles.visible}");
-              document.body.classList.add("no-scroll"); //dont let the webpage scroll behind the modal 
-            }
-          });
-  
-          closeButton.addEventListener('click', (ev) => {
-            //prevents issue where when close button is clicked, the 
-            //event gets propagated to any parent elements, including the frame.
-            //This means that if you press the X button, the modal's 'visible' class is
-            //removed, then the frame's event listener is called immediately after this,
-            //inserting the 'visible' class back into the modal's classList
-
-            ev.stopPropagation(); 
-
-            if(modal.classList.contains("${styles.visible}")) {
-              modal.classList.remove("${styles.visible}");
-              document.body.classList.remove("no-scroll"); //dont let the webpage scroll behind the modal 
-
-            }
-          });
-        }
-      `
-    }}/>
   </div>
 }

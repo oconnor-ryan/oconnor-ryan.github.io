@@ -1,9 +1,13 @@
 import TopNavbar from '@/components/top-navbar';
 import Footer from '@/components/footer';
 
-import '../styles/globals.scss';
+//load SASS file without importing it as a module. So the class names defined in that file can be
+//used exactly as-is when specifying the class name in JSX
+import '@/styles/globals.scss';
+
 import Script from 'next/script';
 import { Inter } from 'next/font/google';
+import { MAIN_PAGE_WRAPPER_ID } from './constants';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -34,18 +38,18 @@ export default function RootLayout({
       <body className={`${inter.className} no-js`}>
         <TopNavbar />
 
-        <div id="main-page-wrapper">
+        {/* Using className instead of ID because the CSS selected by an ID ALWAYS OVERWRITES the CSS selected by
+        a class name. This prevented SASS modules from overwriting specific elements, like h1 and h2, within components.
+        Using a class name fixes that issue so that the CSS that appears first (the SASS module) is prioritized over
+        the global CSS file */}
+        <div className={"main-page-wrapper"}  id={MAIN_PAGE_WRAPPER_ID}>
           {children}
         </div>
         
         <Footer />
         {/* Added JS script for ALL pages that removes the no-js class from the body*/}
         <Script id="root-script"
-          dangerouslySetInnerHTML={{
-            __html: `
-            document.body.classList.remove("no-js"); //remove no-js class
-            `
-          }}
+          src="/js/remove-no-js.js"
         />
 
       </body>

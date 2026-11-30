@@ -1,0 +1,26 @@
+@use "wood-theme" as wood;
+
+
+.breadcrumb {
+  font-size: 1em;
+  color: wood.$basswood-light0;
+
+  text-decoration: none; //for when .card is an anchor
+
+  a {
+    text-decoration: underline;
+    color: wood.$basswood-light0;
+    
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  .crumb {
+    margin-right: 0.5em;
+  }
+
+  .crumbspacer {
+    margin-right: 0.5em;
+  }
+}

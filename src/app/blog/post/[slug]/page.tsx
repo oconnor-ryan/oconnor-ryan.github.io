@@ -1,12 +1,11 @@
-import {getArticleJSXFromSlug, getSlugsToAllPosts, getPostDataFromSlug, searchForNextRelatedPosts, Post, getTagsFromSlug} from '@/lib/blog-post-handler';
-import { generateRSSFeedFiles } from '@/lib/blog-data-handler';
-
-import Frame from '@/components/frame';
-
-import styles from './page.module.scss';
-import BlogCardContainer from '@/components/blog-card-container';
-import TagList from '@/components/tag-container';
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation'
+import MDXArticle from '@/components/article/MDXArticle';
+import { MDXFileData } from '@/lib/markdown-jsx-loader';
+import blogPostFetcher from '@/lib/blog/blog-post-fetcher';
+import OutlineButton from '@/components/outline-button';
+import Breadcrumb from '@/components/breadcrumb';
+
 
 
 //note that this function can only return a JSON object with 
@@ -32,64 +31,45 @@ export async function generateStaticParams() {
     Weird Bug?: When running 'next build', the RSS feeds will only be generated if 
     the generateStaticParams method does NOT return an empty list
   */
-  await generateRSSFeedFiles(); 
+  await blogPostFetcher.generateRSSFeedsForAll(); 
 
-  return getSlugsToAllPosts().map(slug => ({slug: slug}));
+  return blogPostFetcher.getAllTitleSlugs().map(slug => ({slug: slug}));
 }
 
 export function generateMetadata({params}: {params: {slug: string}}) : Metadata {
-  let postData = getPostDataFromSlug(params.slug)!;
+  const postData = blogPostFetcher.getPostMetadata(params.slug);
+  blogPostFetcher
+  if(!postData) {
+    return {}
+  }
   return {
-    title: postData.frontMatter.title,
-    description: postData.frontMatter.description
+    title: postData.fm.title,
+    description: postData.fm.description
   };
 }
 
 export default async function Post({params} : {params: {slug: string}}) {
-  let postData = getPostDataFromSlug(params.slug)!;
-  
-  let postTags = getTagsFromSlug(postData.slug);
-
-  //if there is a thumbnail image, display it in a Frame Component
-  let frame = postData.frontMatter.hasOwnProperty("thumbnailSrc") ?
-    <div className={styles.thumbnail}>
-      <Frame 
-        src={postData.frontMatter.thumbnailSrc}
-        caption={postData.frontMatter.thumbnailCaption}
-      />
-    </div>
-    :
-    <></>
-  ;
-
-  let relatedPosts = searchForNextRelatedPosts(postData, 3);
-
-  //if there are no other posts available, tell the user that there are no more posts and
-  //that more will be coming soon. Otherwise, display 1-3 other posts
-  let relatedPostJSX = relatedPosts.length == 0 ? 
-    <div className={styles.textNotInArticle}>There are no other posts! More posts will come very soon!</div>
-    : 
-    <BlogCardContainer posts={relatedPosts}/>
-  ;
+  const post = await blogPostFetcher.loadPost(params.slug)
+  if(!post) {
+    notFound()
+  }
 
 
-  return (
-    <main className={styles.main}>
-      {frame}
-      <h1 className={styles.title}>{postData.frontMatter.title}</h1>
-      <p className={styles.description}>{postData.frontMatter.description}</p>
-      <p className={styles.textNotInArticle}>Posted: {postData.frontMatter.date.toLocaleDateString()}</p>
+  const mdxData: MDXFileData = {
+    jsx: post.jsx,
+    meta: post.meta.fm
+  }
 
-      <hr/>
-      {await getArticleJSXFromSlug(params.slug, styles.article)}
-      <hr/>
 
-      <h2>Thanks For Reading My Post! Here's Some Other Posts You May Like:</h2>
-      {relatedPostJSX}
-
-      <h2>Tags Used By This Post</h2>
-      <TagList tags={postTags}/>
-
-    </main>
-  );
+  //TODO: Instead of selecting related posts based only off of similar categories or post dates, embed related posts directly in the frontmatter of a article.
+  //This would allow me to update the related articles to point to the next and previous parts of the post.
+  return <>
+    <div style={{marginTop: '2em'}}></div>
+    <Breadcrumb baseURL="/blog" slugWrappers={blogPostFetcher.categoryToSlugWrapperList(post.meta.category)} maxCrumbs={5}/>
+    
+    <MDXArticle mdxData={mdxData}>
+      {/*<h2>Thanks For Reading My Post! Here's Some Other Posts You May Like:</h2>*/}
+      {/*relatedPostJSX*/}
+    </MDXArticle>
+  </>;
 }

@@ -1,0 +1,320 @@
+// Used for writing articles, blog posts, etc
+
+@use "wood-theme" as wood;
+
+
+.main {
+
+  color: wood.$basswood-light0;
+
+
+  .thumbnail {
+    margin: 1em auto;
+    max-width: 60%;
+  }
+
+  .description {
+    width: 90%;
+    margin: 1em auto;
+    padding: 1em;
+
+    @include wood.straight-grain-1-walnut-light-bg(0deg);
+    border-radius: 10px;
+
+    font-size: 1.2em;
+    font-weight: bold;
+    line-height: 2em;
+  }
+
+  .textNotInArticle {
+    text-align: center;
+  }
+
+  hr {
+    width: 100%;
+    background: wood.$basswood-light0;
+    padding: 2px;
+    margin: 10px 0;
+  }
+
+  //dont use h1 in article because only 1 h1 should be used per page
+  .article {
+    margin: 0 1em;
+
+    h1 {
+      padding: 1em;
+      margin: 1em 0;
+
+      width: 100%;
+
+      font-weight: bold;
+      font-size: 2em;
+      line-height: 2em;
+
+      text-align: center;
+
+      border-radius: 10px;
+
+      color: wood.$walnut-dark0;
+      @include wood.straight-grain-1-pine-dark-bg(0deg);
+    }
+
+    h2 {
+      margin: 1em auto;
+      padding: 0.5em;
+
+      font-size: 1.8em;
+      line-height: 1.8em;
+
+
+      width: 100%;
+
+      text-align: center;
+
+
+      color: wood.$basswood-light0;
+
+      @include wood.straight-grain-1-walnut-light-bg(0deg);
+      
+      border-radius: 10px;
+    }
+
+    h3 {
+      margin: 1em 0;
+      padding: 1em;
+
+      text-align: left;
+
+      width: 80%;
+
+
+      font-size: 1.6em;
+      line-height: 1em;
+
+
+      color: wood.$basswood-light0;
+
+      @include wood.straight-grain-1-walnut-light-bg(0deg);
+      border-radius: 10px;
+    }
+
+    h4 {
+      margin: 1em 0;
+      padding: 1em;
+
+      text-align: left;
+
+      width: 60%;
+
+      font-size: 1.4em;
+      line-height: 1em;
+
+      color: wood.$basswood-light0;
+
+      @include wood.straight-grain-1-walnut-light-bg(0deg);
+
+      border-radius: 10px;
+    }
+
+    h5 {
+      margin: 1em 0;
+      padding: 1em;
+
+      font-size: 1.2em;
+      line-height: 1em;
+
+      width: 40%;
+
+
+      text-align: left;
+
+      color: wood.$basswood-light0;
+
+      @include wood.straight-grain-1-walnut-light-bg(0deg);
+      border-radius: 10px;
+    }
+
+    h6 {
+      margin: 1em 0;
+      padding: 1em;
+
+      width: 20%;
+
+      font-size: 1em;
+      line-height: 1em;
+
+
+      text-align: left;
+
+      color: wood.$basswood-light0;
+
+      @include wood.straight-grain-1-walnut-light-bg(0deg);
+      border-radius: 10px;
+    }
+
+
+    p {
+      width: 100%;
+      padding: 1em 0;
+
+    //  background: rgba(0,0,0,0.2);
+
+      font-size: 1.2em;
+      line-height: 2em;
+    }
+
+    a {
+      text-decoration: underline;
+      color: wood.$basswood-light0;
+      
+      &:hover {
+        text-decoration: none;
+      }
+    }
+
+    blockquote {
+      margin: 1em auto;
+      padding: 1em;
+      width: 100%;
+      max-width: 600px;
+
+      @include wood.straight-grain-1-walnut-light-bg(0deg);
+      border-radius: 10px;
+    }
+
+    ul {
+      list-style-position: outside;
+      padding-left: 2em;
+      line-height: 2em;
+      font-size: 1.2em;
+    }
+
+    //stops nested lists from increasing their font size.
+    // The em unit is relative, so each nested list would have
+    // a size of 1.2*1.2*...  
+    //To fix this, set the nested lists to a size of 1em.
+    ul li ul, ul li ol, ol li ul, ol li ol {
+      font-size: 1em;
+    }
+
+    ol {
+      list-style-position: outside;
+      padding-left: 2em;
+      line-height: 2em;
+      font-size: 1.2em;
+
+
+
+      /*
+        The following code allows nested ordered lists to 
+        have section numbers appended to them like below:
+
+        1. Item1
+          1.1. Hi
+          1.2. There
+            1.2.1 Person
+        2. Item2
+      */
+      /*
+      counter-reset: item;
+
+      li {
+        display: block;
+      }
+      li {
+      }
+
+      li::before {
+        content: counters(item, ".") ". ";
+        counter-increment: item;
+      }
+      
+
+      // Override behavior of adding 1.1.1 to nested ordered lists
+      li ul {
+        counter-reset: none;
+
+        //override li::before by maually adding Unicode dot with space yourself.
+        li::before {
+          content: '\2022' " ";
+        }
+      }
+      */
+    }
+
+
+    //For Inline Code Only
+    code {
+      padding: 2px;
+      @include wood.straight-grain-1-walnut-light-bg(0deg);
+      border-radius: 5px;
+    }
+
+    //For Code Wrapped in Triple Ticks (``` ```) In Markdown
+    pre {
+      overflow-x: scroll; //allow user to scroll if line of code is too long
+
+      padding: 10px;
+      @include wood.straight-grain-1-ebony-dark-bg(0deg);
+      border-radius: 5px;
+      border: 1px solid wood.$basswood-light0;
+
+      code {
+        padding: 0;
+        background: transparent;
+        border-radius: 0;
+      }
+    }
+
+    img {
+      display: block;
+      margin: auto;
+
+      //https://stackoverflow.com/a/17183996
+      max-width: 600px;
+      max-height: 600px; //this does cause image to stretch. Consider another way to display images that are "tall and skinny"
+      width: auto;
+      height: auto;
+
+
+
+      border-radius: 10px;
+    }
+
+    //I could utilize a Frame object by moving the module SCSS
+    // code and class names, to the global.scss file
+    figure {
+      text-align: center;
+    
+      figcaption {
+        margin: 1em auto;
+        padding: 1em;
+
+        width: 60%;
+        max-width: 400px;
+
+        @include wood.straight-grain-1-pine-dark-bg(0deg);
+        border-radius: 10px;
+
+        color: wood.$walnut-dark0;
+        font-weight: bold;
+      }
+      img {
+        @include wood.straight-grain-1-pine-dark-border-bg(30px);
+
+        margin-bottom: 1em;
+      }
+    }
+
+    table, th, td {
+      width: 100%;
+      border-width: 2px;
+      border-style: solid;
+      border-collapse: collapse;
+      padding: 0.2em;
+      @include wood.straight-grain-1-ebony-dark-bg(0deg);
+    }
+
+  }
+
+}

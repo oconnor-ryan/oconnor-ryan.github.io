@@ -1,9 +1,18 @@
-import Script from "next/script";
-import styles from "./top-navbar-styles.module.scss";
+"use client"
+
+import styles from "./top-navbar.module.scss";
+import { useState } from "react";
 
 export default function TopNavbar()  {
+  //If no Javascript is allowed on browser, then dropdown remains 'false' forever. Which matches our current behavior 
+  //on the older version of the site, so we'll keep this as is for now.
+  const [dropdown, setDropdown] = useState<boolean>(false)
+
+  const headerClassNames = dropdown ? `${styles.header} ${styles.dropdown}` : styles.header
+  const hamburgerClassNames = dropdown ? `${styles.hamburger} ${styles.x}` : styles.hamburger
+
   return (
-    <header className={styles.header}>
+    <header className={headerClassNames}>
       <div className={styles.drawerTopContainer}></div>
       <a href="/" className={styles["logo-container"]}>
         <h1 className={styles.name}>Ryan O'Connor</h1>
@@ -14,43 +23,20 @@ export default function TopNavbar()  {
           <a className={styles.link} href="/#about">About</a>
           <a className={styles.link} href="/#projects">Projects</a>
           <a className={styles.link} href="/blog">Blog</a>
-          <a className={styles.link} href="/woodgallery">Wood Gallery</a>
           <a className={styles.link} href="#contact-info">Contact</a>
-          {/*<a className={styles.link} href="/games">Games</a>*/}
           
         </nav>
       </div>
       
-      <div className={styles.hamburger}>
+      <div className={hamburgerClassNames}
+        onClick={() => {
+          setDropdown(!dropdown) //toggle dropdown
+        }}
+      >
         <div></div>
         <div></div>
         <div></div>
       </div>
-
-      <Script id="display-nav-dropdown"
-        dangerouslySetInnerHTML={ {
-          __html: `
-          const header = document.getElementsByClassName('${styles.header}')[0];
-          const hamburger = document.getElementsByClassName('${styles.hamburger}')[0];
-          const nav = document.getElementsByClassName('${styles.nav}')[0];
-          let showDropdown = false;
-
-          hamburger.addEventListener("click", (ev) => {
-            showDropdown = !showDropdown;
-
-            if(showDropdown) {
-              header.classList.add("${styles.dropdown}");
-              hamburger.classList.add("${styles.x}");
-
-            } else {
-              header.classList.remove("${styles.dropdown}");
-              hamburger.classList.remove("${styles.x}");
-
-            }
-          });
-        `
-        }}
-      />
 
     </header>
   );

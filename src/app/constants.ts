@@ -1,0 +1,1 @@
+export const MAIN_PAGE_WRAPPER_ID="main-page-wrapper"

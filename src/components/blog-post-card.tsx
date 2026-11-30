@@ -1,24 +1,22 @@
 import styles from "./blog-post-card.module.scss";
-import { PostData, getTagsFromSlug } from "@/lib/blog-post-handler";
+import { PostMetadata } from '@/lib/blog/types'
 import TagList from "./tag-container";
+import { formatDateAsYYYYMMDD } from "@/lib/utils";
 
-export default function BlogPostCard({post}: {post: PostData}) {
-  let postTags = getTagsFromSlug(post.slug);
+export default function BlogPostCard({post}: {post: PostMetadata}) {
 
-  let thumbnail = post.frontMatter.hasOwnProperty('thumbnailSrc') ? 
-    <img className={styles.thumbnail} src={post.frontMatter.thumbnailSrc} alt={post.frontMatter.thumbnailCaption}></img>
-    : //if there is no image, display a small "Thumbnail To Be Added" Message
-    <div className={styles.thumbnail}>Thumbnail To Be Added</div>
-  ;
+  const thumbnail = <img className={styles.thumbnail} src={post.fm.thumbnailSrc} alt={post.fm.thumbnailCaption}></img>
 
   return (
-    <a className={styles.card} href={`/blog/post/${post.slug}`}>
+    <a className={styles.card} href={`/blog/post/${post.fm.slug}`}>
       {thumbnail}
-      <h4 className={styles.title}>{post.frontMatter.title}</h4>
-      <p className={styles.date}>{post.frontMatter.date.toLocaleDateString()}</p>
-      <p className={styles.desc} dangerouslySetInnerHTML={{__html: post.frontMatter.description}}></p>
+      <h4 className={styles.title}>{post.fm.title}</h4>
+      <p className={styles.date}>Published: {formatDateAsYYYYMMDD(post.fm.published)}</p>
+      <p className={styles.date}>Updated: {formatDateAsYYYYMMDD(post.fm.updated)}</p>
+
+      <p className={styles.desc}>{post.fm.description}</p>
       <TagList 
-        tags={postTags} 
+        slugs={[{slug: post.category.slug, name: post.category.name}]} 
         css={{
           width: '90%',
           margin: '1em auto', 
@@ -26,7 +24,6 @@ export default function BlogPostCard({post}: {post: PostData}) {
           padding: '0em', 
           gridTemplateColumns: 'repeat(auto-fit, 150px)'
         }} 
-        dontLinkTags={true}
       />
     </a>
   );
