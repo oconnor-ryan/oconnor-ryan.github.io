@@ -26,7 +26,7 @@ thumbnailCaption: It's Me!
 
 
 ## Multiple Paragraphs \<p>
-{/* &nbsp; is one space, &emsp; is 4 */}
+<!-- &nbsp; is one space, &emsp; is 4 -->
 
 &emsp; Irure aliqua dolor cupidatat qui eiusmod nostrud reprehenderit id do ullamco aliquip nostrud tempor est. Aliqua id magna ea nostrud laborum culpa laborum. Nulla et in ex quis consequat elit in pariatur consequat minim laborum ut. Cupidatat reprehenderit eu fugiat ad. Occaecat excepteur reprehenderit amet proident reprehenderit minim sit laborum magna anim dolor elit qui non.
 

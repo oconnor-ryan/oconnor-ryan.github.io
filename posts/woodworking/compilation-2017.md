@@ -5,8 +5,8 @@ description: >-
   This is a compilation of my 1st year of woodworking.
 
 
-published: 2026-11-23
-updated: 2026-11-23
+published: 2026-11-29
+updated: 2026-11-29
 draft: false
 thumbnailSrc: /assets/images/blog/first-scroll-saw.jpg
 thumbnailCaption: My first tool

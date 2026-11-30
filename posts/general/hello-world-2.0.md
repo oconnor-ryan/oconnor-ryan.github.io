@@ -6,11 +6,11 @@ description: >-
 
 tags: 
   - Announcement
-published: 2026-11-26
-updated: 2026-11-26
+published: 2026-11-29
+updated: 2026-11-29
 
 draft: false
-thumbnailSrc: /assets/images/me.jpg
+thumbnailSrc: /assets/images/me2.jpg
 thumbnailCaption: Hello World, Take 2!
 ---
 
