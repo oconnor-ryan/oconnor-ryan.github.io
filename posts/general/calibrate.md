@@ -1,5 +1,7 @@
 ---
 title: My Template Post
+slug: my-template-post
+
 description: >- 
   In this blog post, I will utilize every HTML tag that can be
   used in Markdown in order to ensure that every element in 

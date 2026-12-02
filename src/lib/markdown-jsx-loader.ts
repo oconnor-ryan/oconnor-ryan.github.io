@@ -59,7 +59,7 @@ function parseFrontMatter(m: {[key: string]: any} ): MDXFrontMatter {
   return {
     title: m.title ?? "",
     description: m.description ?? "",
-    slug: m.slug ? m.slug : slugify(m.title ?? ""),
+    slug: m.slug, //slug is REQUIRED
     thumbnailSrc: m.thumbnailSrc ?? "",
     thumbnailCaption: m.thumbnailCaption ?? "",
     published: published,

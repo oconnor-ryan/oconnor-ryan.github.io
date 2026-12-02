@@ -151,7 +151,7 @@ All Posts require front matter, which is basically metadata embedded into the be
 ```yaml
 ---
 title: Title of Post Displayed in the Browser Tab (Required)
-slug: slug-used-in-url-to-identify-post  (Optional, uses slugified version of title if this is not defined)
+slug: slug-used-in-url-to-identify-post  (REQUIRED)
 description: >- 
   A quick description of the post. Appears within search results for blog posts as well as within the post itself at the beginning of the article. (Required)
 
