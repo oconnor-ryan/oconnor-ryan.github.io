@@ -1,5 +1,3 @@
-/** @type {import('next').NextConfig} */
-
 import path from 'path'
 import createMDX from '@next/mdx'
 
