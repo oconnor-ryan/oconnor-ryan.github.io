@@ -2,6 +2,10 @@ import { MDXFrontMatter } from "@/lib/markdown-jsx-loader"
 
 
 
+import type { JSX } from "react";
+
+
+
 export interface Category {
   name: string
   slug: string

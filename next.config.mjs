@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 
-const path = require('path');
+import path from 'path'
+import createMDX from '@next/mdx'
 
 //note that you can access the webpack config through here as well
 
@@ -14,9 +15,25 @@ const nextConfig = {
   trailingSlash: true, 
 
   sassOptions: {
-    includePaths: [path.resolve("./src/styles")],
+    //was changed to from includePaths to loadPaths in NextJS 16
+    loadPaths: [path.resolve("./src/styles")],
   },
+
+  // Configure `pageExtensions` to include MDX files
+  pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
+
+
 }
 
+const withMDX = createMDX({
+  extension: /\.(mdx)$/,
+  options: {
+    remarkPlugins: [
+      'remark-frontmatter',
+      'remark-mdx-frontmatter'
+    ],
+  },
+  
+})
 
-module.exports = nextConfig;
+export default withMDX(nextConfig)

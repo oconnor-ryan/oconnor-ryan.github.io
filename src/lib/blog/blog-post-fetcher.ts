@@ -1,7 +1,7 @@
 import {Category, Post, PostMetadata} from "./types"
 import fs from 'fs'
 import path from 'path'
-import { loadMarkdownFileFrontMatter, loadMarkdownFileFull } from "../markdown-jsx-loader"
+import { loadMarkdownFileFrontMatter } from "../markdown-jsx-loader"
 import { Feed } from "feed"
 import { slugify, SlugWrapper } from "@/lib/utils"
 import CONFIG from "@/lib/config"
@@ -489,7 +489,7 @@ class BlogPostFetcher {
 
 
 
-  public async loadPost(title_slug: string): Promise<Post | null> {
+  public async loadPost(title_slug: string): Promise<PostMetadata | null> {
     const meta = this.cache.getTitleSlugsToMetadataMap()[title_slug]
     
     if(!meta) {
@@ -497,15 +497,7 @@ class BlogPostFetcher {
     }
   
   
-    const data = await loadMarkdownFileFull(meta.fm._filepath)
-  
-    return {
-      jsx: data.jsx,
-      meta: {
-        fm: meta.fm,
-        category: meta.category
-      }
-    }
+    return meta
   
   }
 

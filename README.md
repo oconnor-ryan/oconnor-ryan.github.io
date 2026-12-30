@@ -14,8 +14,8 @@ This website was written with the following frameworks and technologies:
 ## Build Dependencies
 The following dependencies are required to build this project:
 
-- [NodeJS v16.20.2](https://nodejs.org/en/download)
-- [NPM v8.19.4](https://nodejs.org/en/download)
+- [NodeJS 24 or higher](https://nodejs.org/en/download)
+- [NPM v11 or higher](https://nodejs.org/en/download)
   - This version of NodeJS should come with the NPM package manager
 
 Additional dependencies are listed in the `package.json` file, but those will be handled by NPM.
@@ -199,3 +199,7 @@ keep Javascript fully disabled or use tools like (Noscript)[https://noscript.net
 I personally believe that the core content of my website should be accessible to everyone, regardless of if they use Javascript or not. That is why core features like my blog posts and "search by category" feature all work even if Javascript is disabled. A feature should only be disabled for non-Javascript users if that feature TRUELY REQUIRES Javascript. For example, the browser games that I post will obviously not be playable without Javascript, and it should be up to the user to decide whether they want to enable Javascript to play the game or not.
 
 
+### MDX
+For now, I'm using MDX so that I can safely embed JSX components into blog posts. Currently, I only need this functionality to embed browser games and applications within these posts. However, due to limitations in the `mdx-js/mdx` package that `next/mdx` uses, I am forced to write all Markdown files as MDX. This is because the `mdx-js/mdx` package (version 3) will always remove raw HTML when compiling regular Markdown syntax, regardless of what settings you pass to it. This reduces the portability of my blog posts, since far more blog hosting softwares and services support Markdown rather than MDX. Also, `next/mdx` still has no support for reading YAML frontmatter, and despite the docs stating that you can define metadata using the `export const metadata = ...` syntax in MDX files, I still cannot import metadata from MDX files loaded via slugs.
+
+In the future, I may consider switching back to using only Markdown for blog posts, partially for portability and partially so that I can embed articles inside my RSS feeds. Because MDX compiles down to Javascript rather than HTML, I cannot insert full articles into my RSS feeds; I am forced to define "excerpts" of the article via frontmatter. I will likely use the `unified` ecosystem to parse my Markdown files as well as generate tables of contents, syntax highlighting, and iframes for embedded browser applications. The `mdx-js/mdx` package already uses the `remark` and `rehype` plugins from `unified`, so I could reference their usage of these plugins to design my own parsing pipeline using `unified` plugins.

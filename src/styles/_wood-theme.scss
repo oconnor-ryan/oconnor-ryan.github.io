@@ -1,3 +1,5 @@
+@use "sass:string";
+
 // VARIABLES
 
 $basswood-light0: rgb(240, 216, 121);
@@ -179,9 +181,9 @@ $default-background-size: 50px;
   $right: true
 ) {
   
-  $background-parameters: unquote('');
-  $background-positions: unquote('');
-  $background-sizes: unquote('');
+  $background-parameters: string.unquote('');
+  $background-positions: string.unquote('');
+  $background-sizes: string.unquote('');
 
   $padding-top: 0;
   $padding-bottom: 0;
@@ -196,7 +198,7 @@ $default-background-size: 50px;
       $comma: ', ';
     }
 
-    $comma: unquote($comma);
+    $comma: string.unquote($comma);
 
     $addComma: true;
 
@@ -218,7 +220,7 @@ $default-background-size: 50px;
       $comma: ', ';
     }
 
-    $comma: unquote($comma);
+    $comma: string.unquote($comma);
 
     $addComma: true;
 
@@ -240,7 +242,7 @@ $default-background-size: 50px;
       $comma: ', ';
     }
 
-    $comma: unquote($comma);
+    $comma: string.unquote($comma);
 
     $addComma: true;
 
@@ -262,7 +264,7 @@ $default-background-size: 50px;
       $comma: ', ';
     }
 
-    $comma: unquote($comma);
+    $comma: string.unquote($comma);
 
     $addComma: true;
 

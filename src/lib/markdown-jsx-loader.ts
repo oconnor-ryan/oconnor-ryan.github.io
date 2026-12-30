@@ -1,10 +1,11 @@
-import Frame from '@/components/frame';
-import ArcadeGameWindow from '@/components/arcade/game-window';
 import fs from 'fs'
 import matter from 'gray-matter';
-import { compileMDX } from 'next-mdx-remote/rsc';
 import path from 'path'
 import { slugify } from './utils';
+
+
+
+import type { JSX } from "react";
 
 
 
@@ -32,18 +33,6 @@ export interface MDXFileData {
 //relative to root of project
 const BASE_DIR = "./";
 
-async function parseMarkdown(markdown: string) : Promise<JSX.Element> {
-  const {content} = await compileMDX({
-    source: markdown,
-    components: {Frame, ArcadeGameWindow},
-    options: {
-      //front matter was already parsed, so no need to do so here
-      parseFrontmatter: false
-    }
-  });
-
-  return content
-}
 
 
 function parseFrontMatter(m: {[key: string]: any} ): MDXFrontMatter {
@@ -87,26 +76,6 @@ export function loadMarkdownFileFrontMatter(filePath: string) {
 
 }
 
-export async function loadMarkdownFileFull(filePath: string): Promise<MDXFileData>{
-
-  const absfilePath = path.resolve(BASE_DIR, filePath)
-
-  const fileContent = fs.readFileSync(absfilePath)
-
-  const frontMatter = matter(fileContent)
-  const meta = parseFrontMatter(frontMatter.data)
-  meta._filepath = filePath
-
-  const markdownString = frontMatter.content
-
-  const content = await parseMarkdown(markdownString)
-
-  return {
-    jsx: content,
-    meta: meta
-  }
-  
-}
 
 
 

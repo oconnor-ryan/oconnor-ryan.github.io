@@ -1,19 +1,19 @@
 import styles from './article.module.scss';
 import Frame from '@/components/frame';
-import {MDXFileData} from '@/lib/markdown-jsx-loader'
+import {MDXFrontMatter} from '@/lib/markdown-jsx-loader'
 import { formatDateAsYYYYMMDD } from '@/lib/utils';
 import { PropsWithChildren } from 'react';
 
-export default function MDXArticle({mdxData, children} : PropsWithChildren<{mdxData: MDXFileData}>) {
+export default function MDXArticle({children, mdxData} : PropsWithChildren<{mdxData: MDXFrontMatter}>) {
   const data = mdxData
 
   
   //if there is a thumbnail image, display it in a Frame Component
-  const frame = data.meta.thumbnailSrc ?
+  const frame = data.thumbnailSrc ?
     <div className={styles.thumbnail}>
       <Frame 
-        src={data.meta.thumbnailSrc}
-        caption={data.meta.thumbnailCaption}
+        src={data.thumbnailSrc}
+        caption={data.thumbnailCaption}
       />
     </div>
     :
@@ -24,19 +24,18 @@ export default function MDXArticle({mdxData, children} : PropsWithChildren<{mdxD
     <main className={styles.main}>
       {frame}
       <p className={styles.description}>
-        Published: {formatDateAsYYYYMMDD(data.meta.published)} <br/>
-        Updated: {formatDateAsYYYYMMDD(data.meta.updated)} <br/><br/> 
-        {data.meta.description}
+        Published: {formatDateAsYYYYMMDD(data.published)} <br/>
+        Updated: {formatDateAsYYYYMMDD(data.updated)} <br/><br/> 
+        {data.description}
       </p>
       
 
       <hr/>
       <article className={styles.article}>
-      {data.jsx}
+      {children}
       </article>
       <hr/>
 
-      {children}
     </main>
   );
 }

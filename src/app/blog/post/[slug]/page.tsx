@@ -5,6 +5,15 @@ import { MDXFileData } from '@/lib/markdown-jsx-loader';
 import blogPostFetcher from '@/lib/blog/blog-post-fetcher';
 import OutlineButton from '@/components/outline-button';
 import Breadcrumb from '@/components/breadcrumb';
+import dynamic from 'next/dynamic';
+import path from 'path'
+
+
+
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+//export const instant = false;
 
 
 
@@ -36,7 +45,8 @@ export async function generateStaticParams() {
   return blogPostFetcher.getAllTitleSlugs().map(slug => ({slug: slug}));
 }
 
-export function generateMetadata({params}: {params: {slug: string}}) : Metadata {
+export async function generateMetadata(props: {params: Promise<{slug: string}>}): Promise<Metadata> {
+  const params = await props.params;
   const postData = blogPostFetcher.getPostMetadata(params.slug);
   blogPostFetcher
   if(!postData) {
@@ -48,28 +58,27 @@ export function generateMetadata({params}: {params: {slug: string}}) : Metadata 
   };
 }
 
-export default async function Post({params} : {params: {slug: string}}) {
+export default async function Post(props: {params: Promise<{slug: string}>}) {
+  const params = await props.params;
   const post = await blogPostFetcher.loadPost(params.slug)
   if(!post) {
     notFound()
   }
 
 
-  const mdxData: MDXFileData = {
-    jsx: post.jsx,
-    meta: post.meta.fm
-  }
 
+  const Post = dynamic(() => import(`posts/${path.relative("./posts", post.fm._filepath)}`))
 
   //TODO: Instead of selecting related posts based only off of similar categories or post dates, embed related posts directly in the frontmatter of a article.
   //This would allow me to update the related articles to point to the next and previous parts of the post.
   return <>
     <div style={{marginTop: '2em'}}></div>
-    <Breadcrumb baseURL="/blog" slugWrappers={blogPostFetcher.categoryToSlugWrapperList(post.meta.category)} maxCrumbs={5}/>
+    <Breadcrumb baseURL="/blog" slugWrappers={blogPostFetcher.categoryToSlugWrapperList(post.category)} maxCrumbs={5}/>
     
-    <MDXArticle mdxData={mdxData}>
+    <MDXArticle mdxData={post.fm}>
       {/*<h2>Thanks For Reading My Post! Here's Some Other Posts You May Like:</h2>*/}
       {/*relatedPostJSX*/}
+      <Post />
     </MDXArticle>
   </>;
 }

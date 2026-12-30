@@ -9,6 +9,11 @@ import Script from 'next/script';
 import { Inter } from 'next/font/google';
 import { MAIN_PAGE_WRAPPER_ID } from './constants';
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+//export const instant = false;
+
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata = {
@@ -51,7 +56,6 @@ export default function RootLayout({
         <Script id="root-script"
           src="/js/remove-no-js.js"
         />
-
       </body>
     </html>
   )

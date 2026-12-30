@@ -5,6 +5,12 @@ import Frame from '@/components/frame';
 
 import styles from './page.module.scss'
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+//export const instant = false;
+
+
 
 //page is the equivalent to index.html on Apache web server
 export default function Home() {

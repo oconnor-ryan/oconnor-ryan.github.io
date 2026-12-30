@@ -9,10 +9,16 @@ import type { Metadata } from "next"
 import assert from 'assert'
 import Breadcrumb from "@/components/breadcrumb"
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+//export const instant = false;
+
 const POSTS_PER_PAGE = 10
 
 
-export function generateMetadata({params}: {params: {categories: string[]}}) : Metadata {
+export async function generateMetadata(props: {params: Promise<{categories: string[]}>}): Promise<Metadata> {
+  const params = await props.params;
   //note that because [...categories] dynamic route syntax only matches if at least 1 path segment is provided,
   //we can safely assert that the length of the categories array is greater than 0
   assert(params.categories.length > 0)
@@ -76,7 +82,8 @@ function isPathSegmentAInteger(s: string) {
 }
 
 
-export default async function CategorySearch({params}: {params: {categories: string[]}}) {
+export default async function CategorySearch(props: {params: Promise<{categories: string[]}>}) {
+  const params = await props.params;
   const lastPathSegment = params.categories[params.categories.length-1]
   const pageNum = isPathSegmentAInteger(lastPathSegment) ? Number(lastPathSegment) : 1
 
